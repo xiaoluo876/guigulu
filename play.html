@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<title>归骨录 · 皮匠铺（网页试玩）</title>
+<style>
+  :root{
+    --ink:#0a0908; --paper:#ece5d7; --dim:rgba(236,229,215,.62);
+    --orange:#e07a3f; --line:rgba(224,122,63,.45);
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);
+            font-family:var(--sans);overflow:hidden;overscroll-behavior:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+  /* 场景图 */
+  #scene{position:absolute;inset:0;background:#0a0908 center/cover no-repeat;
+         transform:scale(1.02);transition:opacity .5s ease}
+  #scene::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(6,5,4,.72) 0%,rgba(6,5,4,.10) 22%,rgba(6,5,4,.16) 58%,rgba(6,5,4,.92) 100%)}
+  #scene.fade{opacity:0}
+
+  /* 数值条 */
+  #stats{position:relative;z-index:3;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+  .chip{flex:1;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 4px;
+        background:rgba(10,9,8,.5);border:1px solid rgba(236,229,215,.12);
+        border-radius:3px;backdrop-filter:blur(4px);transition:.35s}
+  .chip b{font-weight:600;color:#f4eee0}
+  .chip.up{animation:pop .5s ease}
+  .chip.down{animation:popd .5s ease}
+  @keyframes pop{0%{background:rgba(224,122,63,.42)}100%{background:rgba(10,9,8,.5)}}
+  @keyframes popd{0%{background:rgba(120,40,36,.46)}100%{background:rgba(10,9,8,.5)}}
+
+  /* 正文区（顶到底，可点） */
+  #main{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:flex-end;
+        padding:0 0 calc(12px + env(safe-area-inset-bottom));cursor:pointer}
+
+  /* 对话框 */
+  #box{margin:0 12px;background:linear-gradient(180deg,rgba(12,10,9,.90),rgba(12,10,9,.96));
+       border:1px solid rgba(236,229,215,.10);border-top-color:var(--line);
+       border-radius:4px;padding:14px 16px 12px;backdrop-filter:blur(8px);
+       box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+  #box .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  #box .head .t{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:#d9cfbb}
+  #box .head .n{font-size:11px;letter-spacing:.14em;color:rgba(236,229,215,.42)}
+  #box .row{display:flex;gap:11px;align-items:flex-start}
+  #box img{width:44px;height:44px;object-fit:cover;border-radius:3px;
+           border:1px solid rgba(236,229,215,.18);flex:0 0 auto}
+  #box p{margin:0;font-size:15px;line-height:1.85;letter-spacing:.02em;color:#e9e2d4;
+         text-align:justify;min-height:3.7em}
+  #more{margin-top:8px;text-align:right;font-size:12px;letter-spacing:.16em;color:var(--orange);
+        opacity:0;transition:opacity .25s}
+  #more.on{opacity:1;animation:blink 1.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* 选项 */
+  #choices{margin:10px 12px 0;display:flex;flex-direction:column;gap:8px;z-index:3}
+  .ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;
+      padding:13px 15px;border:1px solid rgba(236,229,215,.16);background:rgba(14,12,11,.78);
+      color:#ece5d7;font-family:var(--serif);font-size:15.5px;letter-spacing:.03em;
+      transition:.25s;backdrop-filter:blur(6px)}
+  .ch:hover,.ch:focus-visible{border-color:var(--orange);background:rgba(224,122,63,.12);outline:none}
+  .ch .idx{font-family:var(--sans);font-size:12px;color:var(--orange);opacity:.9;min-width:12px}
+  .ch .txt{flex:1}
+  .ch .txt small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--dim);
+                 margin-top:3px;letter-spacing:.04em}
+  .ch .delta{font-family:var(--sans);font-size:11.5px;color:var(--orange);white-space:nowrap;opacity:.9}
+
+  /* 弹层 */
+  #veil{position:fixed;inset:0;background:rgba(4,3,3,.72);backdrop-filter:blur(3px);
+        opacity:0;pointer-events:none;transition:opacity .35s;z-index:8}
+  #veil.on{opacity:1;pointer-events:auto}
+  #ending{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;
+          justify-content:center;gap:16px;padding:26px;text-align:center;
+          opacity:0;pointer-events:none;transition:opacity .6s;
+          background:linear-gradient(180deg,rgba(6,5,4,.52) 0%,rgba(6,5,4,.72) 42%,rgba(6,5,4,.90) 100%);
+          backdrop-filter:blur(2px)}
+  #ending.on{opacity:1;pointer-events:auto}
+  #ending .no{font-size:12px;letter-spacing:.4em;color:var(--orange)}
+  #ending h2{font-family:var(--serif);font-size:38px;letter-spacing:.14em;margin:0}
+  #ending .ep{font-family:var(--serif);font-size:13.5px;color:var(--dim);letter-spacing:.14em}
+  #ending .stat{font-size:11.5px;letter-spacing:.12em;color:rgba(236,229,215,.5)}
+  #ending .body{max-width:26em;font-size:14px;line-height:1.95;color:#ded6c6;text-align:justify}
+  #again{margin-top:6px;padding:12px 26px;border:1px solid var(--line);background:rgba(224,122,63,.12);
+         color:#f0e9db;font-family:var(--serif);letter-spacing:.22em;font-size:14px;cursor:pointer;transition:.3s}
+  #again:hover{border-color:var(--orange);background:rgba(224,122,63,.22)}
+  #toLanding{font-size:12px;letter-spacing:.16em;color:var(--dim);text-decoration:none;border-bottom:1px solid rgba(236,229,215,.2)}
+
+  /* 顶部返回 */
+  #back{position:absolute;z-index:5;top:calc(46px + env(safe-area-inset-top));left:12px;
+        font-size:11.5px;letter-spacing:.16em;color:rgba(236,229,215,.5);text-decoration:none;
+        background:rgba(10,9,8,.4);padding:6px 10px;border:1px solid rgba(236,229,215,.1);border-radius:2px}
+  @media (min-width:720px){
+    #app{max-width:460px;margin:0 auto;border-left:1px solid rgba(236,229,215,.06);
+         border-right:1px solid rgba(236,229,215,.06)}
+    body{background:#070606}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <a id="back" href="index.html">← 回到入口</a>
+  <div id="scene"></div>
+  <div id="stats">
+    <div class="chip" data-k="memory">记忆 <b>3</b></div>
+    <div class="chip" data-k="clues">线索 <b>0</b></div>
+    <div class="chip" data-k="zhaoniang">昭娘好感 <b>0</b></div>
+  </div>
+  <div id="main">
+    <div id="box">
+      <div class="head"><span class="t" id="chapterTitle">第一章　皮匠铺夜</span><span class="n" id="pageNo"></span></div>
+      <div class="row">
+        <img id="avatar" src="img_avatar.jpg" alt="">
+        <p id="text"></p>
+      </div>
+      <div id="more">轻点继续 ▼</div>
+    </div>
+  </div>
+  <div id="choices"></div>
+</div>
+
+<div id="veil"></div>
+<div id="ending">
+  <div class="no" id="endNo">结局 壹</div>
+  <h2 id="endTitle">忘川缝</h2>
+  <div class="ep" id="endEp"></div>
+  <div class="body" id="endBody"></div>
+  <div class="stat" id="endStat"></div>
+  <button id="again">再来一次</button>
+  <a id="toLanding" href="index.html">回到落地页</a>
+</div>
+
+<script>
+const IMG = n => 'img_' + n + '.jpg';
+const ART = {
+  hero:'hero', workshop:'sc-01', hands:'sc-02', box:'sc-03', ledger:'sc-04', guest:'sc-05', skin:'sc-06',
+  theater:'sc-07', puppets:'sc-08', zhaoniang:'sc-09', burn:'sc-10', puppet:'sc-11',
+  door:'sc-12', shadow:'sc-13', doorhand:'sc-14', court:'sc-15', altar:'sc-16',
+  name:'sc-17', write:'sc-18', ending_skin:'sc-19'
+};
+
+const STAT = {memory:'记忆', clues:'线索', zhaoniang:'昭娘好感', heart:'人心', truth:'真相', zhiwei:'知微好感'};
+
+const CHAPTERS = [
+  {
+    title:'第一章　皮匠铺夜', place:'西市末巷', image:'workshop',
+    pages:[
+      {t:'无骨城的夜总是先起雾，苏禾替活人缝皮，也替死人留骨。', i:'hero'},
+      {t:'油灯照着一小方工作台，墙上挂着几张裁好的皮革。苏禾低头拢紧做旧的皮围裙，深灰粗布袖沾了蜡，束脚裤和一双草鞋被雾浸得发潮。她按了按发间那根骨簪，又把左腕上的护腕往紧里收了收。', i:'hands'},
+      {t:'墙角有只封着红线的木盒。那根线与她左腕护腕里编的红头绳是同一种结。绳子已经褪色了，她还记得那是弟弟小时候替她系的。弟弟失踪三年，木盒昨夜才被人放到门槛上。', i:'box'},
+      {t:'城里许人拿记忆换一具新肉身，换得越多，忘得越多。她还留着三段不肯出手的记忆。偏在这时，等着补皮的客人叩了第二下门。', i:'guest'}
+    ],
+    prompt:'先动哪一根线？',
+    choices:[
+      {title:'打开木盒', hint:'把灯移近封口。', fx:[['memory',-1],['clues',1]],
+       result:[
+         {t:'盒里没有人，只有一张没有脸的人皮。封线一断，苏禾忽然想不起弟弟第一次叫她阿姐时，声音是什么样的。', i:'skin'},
+         {t:'一道冷光从盒沿打上来，皮面浮起一张脸的轮廓。那张脸张了张嘴，无声地念了两个字。她辨出的是「戏棚」。', i:'box'}
+       ]},
+      {title:'先接活凑钱', hint:'门外的客人还在等。', fx:[['heart',1],['zhaoniang',1]],
+       result:[
+         {t:'她把木盒推到桌角，低头缝完客人的皮囊。客人用一张旧收据裹着铜钱，临走只说，这针脚跟昭娘从前认得的那家一模一样。', i:'ledger'},
+         {t:'天亮时，盒子上多了一道她没缝过的线。针从里往外走，收尾的结却很眼熟。她收好那张皱纸，等到戏棚开门。', i:'ledger'}
+       ]}
+    ]
+  },
+  {
+    title:'第二章　傀儡戏棚', place:'旧戏棚后台', image:'puppets',
+    pages:[
+      {t:'破戏棚里没有看客。提线木偶挨着梁吊了一排。风进来的时候，木脑袋都转向同一处，停下时却只有一只还在微微摇晃。', i:'theater'},
+      {t:'后台堆着无主的皮骨，有的拴了纸签，有的只留了穿绳的孔。昭娘坐在阴影里，眼上蒙着白纱，膝边那只木偶垂着一条胳膊。她听见苏禾进来，没问姓名，先把脚边的油灯拨近了些。', i:'zhaoniang'},
+      {t:'「你要问你弟弟，还是问那张皮？」昭娘把灯盏转了半圈。「真话按段算，烧掉一段记忆，换一句。你要舍不得，也可以替我看看这只木偶。它的手抬不起来了。」', i:'burn'},
+      {t:'苏禾摸到袖里的骨针。一针能把旧线接回去，可已经失去的东西，没有这样省事。', i:'puppet'}
+    ],
+    prompt:'要一个答案，还是先接回一根线？',
+    choices:[
+      {title:'烧一段记忆换真话', hint:'昭娘答应只说真话。', fx:[['memory',-1],['truth',1]],
+       result:[
+         {t:'灯芯轻轻一响。苏禾还记得给弟弟煮过一碗长寿面，也记得他把碗捧得太近，烫红了指尖。可是那天是几月几日，她怎么也想不起来。', i:'burn'},
+         {t:'昭娘说：「司验监在找一张会记住人的皮。人的名字若没入册，换几次皮，连自己的亲人都不认得。」', i:'zhaoniang'}
+       ]},
+      {title:'用骨针修好傀儡', hint:'捡起掉在昭娘膝边的线头。', fx:[['zhaoniang',2]],
+       result:[
+         {t:'苏禾把断掉的线藏进木腕里，再试着拨了一拨。木偶抬起手，替她挡下一阵穿堂风。灯火只晃了一下，没有灭。', i:'puppets'},
+         {t:'昭娘伸手摸了摸新结。「你像你弟弟，手比嘴快。」她没再提收账，倒是问苏禾还留不留着那根头绳。', i:'puppets'}
+       ]}
+    ]
+  },
+  {
+    title:'第三章　门外黑影', place:'皮匠铺纸门前', image:'door',
+    pages:[
+      {t:'回铺不久，烛台翻倒，火舌舔上悬挂的皮革。纸门上投出一个远大于人的黑影，压过门楣，一直伸到梁底。它停住不动。', i:'door'},
+      {t:'那东西由太多人的骨拼成，比例不对所以显得高。它不是怪物，是司验监在城里的验魂傀儡。可它收拢左手的样子，让苏禾想起弟弟小时候睡觉也爱攥着袖口。', i:'shadow'},
+      {t:'工作台下压着裴砚留给她的雕骨拓片。裴砚说，每把刀都有自己的手劲。有人用同一把刀刻过名牌，又去刻一副无主的骨头，瞒得过账房，瞒不过这张拓片。', i:'ledger'},
+      {t:'她把纸攥在手里。门上那只手也攥了起来。苏禾不知道门外的东西认得哪一样：裴砚的刀痕，还是她叫了许多年的乳名。', i:'doorhand'}
+    ],
+    prompt:'隔着一层纸，你要让它认什么？',
+    choices:[
+      {title:'认亲', hint:'隔着门，叫出弟弟的乳名。', fx:[['zhiwei',1]],
+       result:[
+         {t:'「小满。」苏禾没敢叫第二声。小时候弟弟躲在铺里等她打烊，听见这两个字，总会故意晚一步才应。', i:'court'},
+         {t:'黑影停了三息，退开半步。纸门上空出一小块灯光。她听见门外有人压低声音，问：你又是谁？', i:'shadow'}
+       ]},
+      {title:'装不认识、递出裴砚的雕骨证据', hint:'不出声，把拓片递过门槛。', fx:[['clues',1]],
+       result:[
+         {t:'她把雕骨刀痕的拓片从门缝塞出去。黑影接住了，指节一松，那张纸却没有落地。它翻过纸页，在一处细小的回刀上停住指尖。', i:'doorhand'},
+         {t:'苏禾始终没有喊它。她看着一小撮灰从门缝卷出去，才发现自己另一只手一直按着左腕那根红头绳。', i:'shadow'}
+       ]}
+    ]
+  }
+];
+
+const RECEIPT = '苏禾想起客人裹工钱的旧收据，摊开给昭娘摸。昭娘摸到纸角的盲印，认出那是司验监开给验魂傀儡的领料票。票上原写着知微的名字，后来被压成了四十七号。难怪那张纸从不曾在账里销掉。';
+
+const ENDINGS = {
+  seam:{no:'结局 壹', title:'忘川缝', ep:'针脚收紧，旧事留住了。', image:'write',
+    body:'昭娘在天亮前推开铺门。她解下眼纱，用苏禾护腕里那根褪色的头绳穿针。苏禾听见第一针落下时，雾里有人喊了她一声阿姐。\n\n昭娘替她缝住了记忆的裂缝。她们把水盆端到灯下，低头一看，盆里只剩一张脸。苏禾先抬眼，昭娘也抬了眼；谁都说不准那是谁的脸。\n\n第二夜，仍有客人来敲门。昭娘在里间应了一声，客人却以为是苏禾。苏禾没有纠正，像平日一样，替她递了线。'},
+  skin:{no:'结局 贰', title:'皮相皆伪', ep:'最后一段，原来也能拿去换。', image:'ending_skin',
+    body:'城门开时，她换了一身新皮。连护腕里那根红头绳都没带走，手背却还是粗的。司验监的人把旧物推到桌边，问她要不要带上。\n\n她拿起红头绳。绳结的拐弯处磨得发白，显然是有人一遍遍捻过。她摸了片刻，还是把它同骨针一起留在门槛上。\n\n她走出无骨城，再也想不起自己在找谁。雾快把城墙淹没时，身后仿佛有人追了两步，又停了。她没有回头。'},
+  bone:{no:'结局 叁 · 真结局', title:'骨归骨', ep:'真结局 · 记住他的名字。', image:'name',
+    body:'拓片的刀痕与领料票背面的压印合得严丝合缝。黑影终于松开纸门。它摊开左手，掌心有个还没来得及刮掉的四十七。苏禾知道该翻哪一页了。\n\n灯油只剩一层薄底。她翻开记忆记录册，在第 47 页写下弟弟的名字：苏知微。写到「微」的最后一笔时，她还记得他系绳的手法，就把那只绳结画在旁边。\n\n屋外的高影矮了下去，慢慢收成一个她熟悉的肩膀。苏禾把册子放进木盒，然后合上盒盖。那一次，封线没有自己长出来。'},
+  vessel:{no:'结局 肆', title:'活人的容器', ep:'亲人认得你，账册不认。', image:'altar',
+    body:'她认下了弟弟。等执册的人问她怎么证明自己是谁，她想了许久。除了护腕里那根红头绳和满手的针眼，她没有一张盖过印的纸。\n\n司验监的人倒不为难她，只说空龛里正缺一个人。他们把她收进骨龛，挂上一块小牌，编号 47。\n\n隔壁的木板响了两下，过了一会儿，又响一下。从前弟弟回铺怕惊醒她，也是这样叩门的。苏禾抬起手，隔着木板轻轻敲了回去。'}
+};
+
+/* ---------------- 状态机 ---------------- */
+const el = id => document.getElementById(id);
+let S;
+
+function reset(){
+  S = { ch:0, page:0, phase:'pages', stats:{memory:3,clues:0,zhaoniang:0,heart:0,truth:0,zhiwei:0}, queue:[], qIdx:0, ending:null };
+  el('ending').classList.remove('on'); el('veil').classList.remove('on');
+  setScene(CHAPTERS[0].image); renderStats(); showPage();
+}
+
+function setScene(key){
+  const s = el('scene');
+  s.classList.add('fade');
+  setTimeout(()=>{
+    const file = key === 'hero' ? 'hero-p' : (ART[key] || key);
+    s.style.backgroundImage = `url(${IMG(file)})`;
+    s.style.backgroundPosition = key === 'hero' ? '56% 40%' : 'center 42%';
+    s.classList.remove('fade');
+  }, 160);
+}
+
+function renderStats(pulse){
+  ['memory','clues','zhaoniang'].forEach(k=>{
+    const c = document.querySelector(`.chip[data-k="${k}"] b`);
+    if(c) c.textContent = S.stats[k];
+    const chip = document.querySelector(`.chip[data-k="${k}"]`);
+    if(pulse && pulse[k]){
+      chip.classList.remove('up','down'); void chip.offsetWidth;
+      chip.classList.add(pulse[k] > 0 ? 'up' : 'down');
+    }
+  });
+}
+
+let typeToken = 0;
+function typeText(node, str, done){
+  const my = ++typeToken;
+  node.textContent = '';
+  let i = 0;
+  const speed = 18;
+  (function step(){
+    if(my !== typeToken) return;            // 被新的一段顶掉
+    if(i >= str.length){ done && done(); return; }
+    node.textContent += str[i++];
+    setTimeout(step, speed);
+  })();
+}
+
+let typing = false, pendingFull = null;
+
+function showPage(){
+  const ch = CHAPTERS[S.ch];
+  el('chapterTitle').textContent = ch.title;
+  const page = S.phase === 'pages' ? ch.pages[S.page] : null;
+  if(!page) return;
+  el('pageNo').textContent = `${S.page+1} / ${ch.pages.length}`;
+  el('choices').innerHTML = '';
+  el('more').classList.remove('on');
+  if(page.i) setScene(page.i);
+  typing = true; pendingFull = page.t;
+  typeText(el('text'), page.t, ()=>{ typing = false; el('more').classList.add('on'); });
+}
+
+function nextPage(){
+  if(typing){ // 跳过打字
+    typing = false; typeToken++;
+    el('text').textContent = pendingFull;
+    el('more').classList.add('on');
+    return;
+  }
+  const ch = CHAPTERS[S.ch];
+  if(S.phase === 'pages'){
+    if(S.page < ch.pages.length - 1){ S.page++; showPage(); }
+    else { S.phase = 'prompt'; showChoices(); }
+  } else if(S.phase === 'result'){
+    if(S.qIdx < S.queue.length - 1){ S.qIdx++; showResult(); }
+    else { advance(); }
+  }
+}
+
+function showChoices(){
+  const ch = CHAPTERS[S.ch];
+  el('pageNo').textContent = '选择';
+  el('chapterTitle').textContent = ch.title;
+  el('text').textContent = ch.prompt;
+  el('more').classList.remove('on');
+  const wrap = el('choices'); wrap.innerHTML = '';
+  ch.choices.forEach((c, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'ch';
+    const delta = c.fx.map(([k,v])=>`${STAT[k]}${v>0?'+':'−'}${Math.abs(v)}`).join(' · ');
+    b.innerHTML = `<span class="idx">${idx+1}</span><span class="txt">${c.title}<small>${c.hint}</small></span><span class="delta">${delta}</span>`;
+    b.onclick = e => { e.stopPropagation(); choose(idx); };
+    wrap.appendChild(b);
+  });
+}
+
+function choose(idx){
+  const ch = CHAPTERS[S.ch];
+  const c = ch.choices[idx];
+  const pulse = {};
+  c.fx.forEach(([k,v])=>{ S.stats[k] += v; pulse[k] = v; });
+  // 第一章收据 → 第二章换真话时成为线索
+  const receipt = (S.ch === 1 && idx === 0 && S.stats.heart > 0);
+  if(receipt){ S.stats.clues += 1; pulse.clues = 1; }
+  renderStats(pulse);
+
+  S.queue = c.result.slice();
+  if(receipt) S.queue.push({t:RECEIPT, i:'ledger'});
+  S.qIdx = 0; S.phase = 'result';
+  el('choices').innerHTML = '';
+  showResult();
+}
+
+function showResult(){
+  const item = S.queue[S.qIdx];
+  el('pageNo').textContent = `结果 ${S.qIdx+1} / ${S.queue.length}`;
+  el('choices').innerHTML = '';
+  if(item.i) setScene(item.i);
+  el('more').classList.remove('on');
+  typing = true; pendingFull = item.t;
+  typeText(el('text'), item.t, ()=>{ typing = false; el('more').classList.add('on'); });
+}
+
+function advance(){
+  if(S.ch >= CHAPTERS.length - 1){ resolve(); return; }
+  S.ch++; S.page = 0; S.phase = 'pages'; showPage();
+}
+
+function resolve(){
+  const st = S.stats;
+  let key = 'vessel';
+  if(st.zhaoniang >= 2) key = 'seam';
+  else if(st.memory <= 1) key = 'skin';
+  else if(st.clues >= 2 && st.memory >= 2) key = 'bone';
+  S.ending = key;
+  const e = ENDINGS[key];
+  setScene(e.image);
+  el('endNo').textContent = e.no;
+  el('endTitle').textContent = e.title;
+  el('endEp').textContent = e.ep;
+  el('endBody').textContent = e.body;
+  el('endStat').textContent = `记忆 ${st.memory}　·　线索 ${st.clues}　·　昭娘好感 ${st.zhaoniang}` +
+      (st.heart? `　·　人心 ${st.heart}`:'') + (st.truth? `　·　真相 ${st.truth}`:'') + (st.zhiwei? `　·　知微好感 ${st.zhiwei}`:'');
+  el('veil').classList.add('on');
+  setTimeout(()=>el('ending').classList.add('on'), 180);
+}
+
+el('main').addEventListener('click', ()=>{
+  if(S.phase === 'prompt') return;
+  nextPage();
+});
+el('again').addEventListener('click', reset);
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(S.phase!=='prompt') nextPage(); }
+  if(e.key === '1' || e.key === '2'){
+    const btns = document.querySelectorAll('.ch'); const i = +e.key - 1;
+    if(btns[i]) btns[i].click();
+  }
+});
+reset();
+
+/* 预览用：?end=bone 直接看结局；?ch=2 直接跳到某章 */
+(function dev(){
+  const q = new URLSearchParams(location.search);
+  if(q.get('end')){ setTimeout(()=>{ S.stats = {memory:2,clues:2,zhaoniang:0,heart:1,truth:1,zhiwei:0}; S.ending = q.get('end'); 
+      const e = ENDINGS[S.ending]; setScene(e.image);
+      el('endNo').textContent=e.no; el('endTitle').textContent=e.title; el('endEp').textContent=e.ep;
+      el('endBody').textContent=e.body; el('endStat').textContent='记忆 2　·　线索 2　·　昭娘好感 0　·　人心 1　·　真相 1';
+      el('veil').classList.add('on'); el('ending').classList.add('on'); }, 300); }
+  if(q.get('prompt')){ setTimeout(()=>{ S.phase='prompt'; showChoices(); }, 900); }
+  if(q.get('ch')){ const n = Math.max(1, Math.min(3, +q.get('ch'))) - 1;
+    setTimeout(()=>{ S.ch = n; S.page = 0; S.phase='pages'; renderStats(); showPage(); }, 200); }
+})();
+</script>
+</body>
+</html>
