@@ -1359,6 +1359,12 @@
     bgImages[ch.num] = img;
   });
 
+  const playerImg = new Image();
+  playerImg.src = 'img_player_ref.png';
+  playerImg._ok = false;
+  playerImg.onload = () => { playerImg._ok = true; };
+  playerImg.onerror = () => { playerImg._ok = false; };
+
   avatarImg.onerror = () => {
     avatarImg.style.display = 'none';
     avatarFallback.style.display = 'flex';
@@ -2243,6 +2249,19 @@
     const bob = p.moving ? (p.frame === 0 ? -0.8 : 0) : Math.sin(t * 2.5) * 0.35;
     const S = 2.0;
 
+    if (playerImg._ok) {
+      const h = 78, w = h * (playerImg.naturalWidth / playerImg.naturalHeight);
+      ctx.save();
+      ctx.translate(x, y + 6 + bob * 1.2);
+      const flip = (p.dir === 'left') ? -1 : 1;
+      ctx.scale(flip, 1);
+      if (p.dir === 'up') ctx.filter = 'brightness(0.80)';
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(playerImg, -w / 2, -h, w, h);
+      ctx.restore();
+    } else {
+    const S = 2.0;
+
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
     ctx.beginPath(); ctx.ellipse(x, y + 5, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -2368,6 +2387,7 @@
     else drawSide(p.dir);
 
     ctx.restore();
+    }
 
     const aura = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 44);
     aura.addColorStop(0, 'rgba(224, 122, 63, 0.13)'); aura.addColorStop(1, 'rgba(224, 122, 63, 0)');
