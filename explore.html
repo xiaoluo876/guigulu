@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<title>归骨录 · 皮匠铺（俯视探索版）</title>
+<style>
+  :root{
+    --ink:#0a0908; --paper:#ece5d7; --dim:rgba(236,229,215,.62);
+    --orange:#e07a3f; --line:rgba(224,122,63,.45);
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif;
+    --sans:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);
+            font-family:var(--sans);overflow:hidden;overscroll-behavior:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:920px;margin:0 auto}
+
+  /* 顶栏数值 */
+  #stats{display:flex;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 0;flex:0 0 auto}
+  .chip{flex:1;text-align:center;font-size:12px;letter-spacing:.08em;padding:7px 4px;
+        background:rgba(10,9,8,.5);border:1px solid rgba(236,229,215,.12);
+        border-radius:3px;transition:.35s}
+  .chip b{font-weight:600;color:#f4eee0}
+  .chip.up{animation:pop .5s ease}
+  .chip.down{animation:popd .5s ease}
+  @keyframes pop{0%{background:rgba(224,122,63,.42)}100%{background:rgba(10,9,8,.5)}}
+  @keyframes popd{0%{background:rgba(120,40,36,.46)}100%{background:rgba(10,9,8,.5)}}
+
+  /* 地图舞台 */
+  #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 8px}
+  #cv{max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:pixelated;
+      border:1px solid rgba(236,229,215,.12);border-radius:3px;background:#0a0908;touch-action:none}
+
+  /* 底部对话 */
+  #panel{flex:0 0 auto;padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+  #choices{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  #choices:empty{display:none}
+  #box{background:linear-gradient(180deg,rgba(12,10,9,.94),rgba(12,10,9,.98));
+       border:1px solid rgba(236,229,215,.12);border-top-color:var(--line);
+       border-radius:4px;padding:10px 13px 8px;
+       box-shadow:0 -10px 40px rgba(0,0,0,.55)}
+  #box .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  #box .head .t{font-family:var(--serif);font-size:12.5px;letter-spacing:.2em;color:#d9cfbb}
+  #box .row{display:flex;gap:10px;align-items:flex-start}
+  #box img{width:40px;height:40px;object-fit:cover;border-radius:3px;
+           border:1px solid rgba(236,229,215,.18);flex:0 0 auto}
+  #box p{margin:0;font-size:14.5px;line-height:1.8;letter-spacing:.02em;color:#e9e2d4;
+         text-align:justify;min-height:3.4em}
+  #more{text-align:right;font-size:12px;letter-spacing:.16em;color:var(--orange);
+        opacity:0;transition:opacity .25s;height:16px}
+  #more.on{opacity:1;animation:blink 1.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* 选项（传说之下式） */
+  .ch{display:flex;gap:10px;align-items:center;width:100%;text-align:left;cursor:pointer;
+      padding:10px 13px;border:1px solid rgba(236,229,215,.16);background:rgba(14,12,11,.86);
+      color:#ece5d7;font-family:var(--serif);font-size:15px;letter-spacing:.03em;
+      transition:.2s}
+  .ch:hover,.ch.sel{border-color:var(--orange);background:rgba(224,122,63,.12);outline:none}
+  .ch .idx{font-family:var(--sans);font-size:12px;color:var(--orange);min-width:12px}
+  .ch .txt{flex:1}
+  .ch .txt small{display:block;font-family:var(--sans);font-size:11.5px;color:var(--dim);
+                 margin-top:2px;letter-spacing:.04em}
+  .ch .delta{font-family:var(--sans);font-size:11.5px;color:var(--orange);white-space:nowrap;opacity:.9}
+
+  /* 操作提示 */
+  #hint{flex:0 0 auto;text-align:center;font-size:11px;letter-spacing:.14em;
+        color:rgba(236,229,215,.42);padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+
+  /* 触屏方向键 */
+  #touch{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;
+         padding:10px 14px;pointer-events:none;z-index:6}
+  #touch.on{display:flex}
+  #dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);
+        gap:3px;pointer-events:auto}
+  #dpad button{border:1px solid rgba(236,229,215,.25);background:rgba(10,9,8,.55);
+               color:#ece5d7;font-size:14px;border-radius:3px;touch-action:none;user-select:none}
+  #dpad button:active{background:rgba(224,122,63,.3)}
+  #act{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);
+       background:rgba(224,122,63,.16);color:#f0e9db;font-family:var(--serif);
+       font-size:15px;letter-spacing:.1em;pointer-events:auto;align-self:flex-end;touch-action:none}
+  #act:active{background:rgba(224,122,63,.34)}
+
+  /* 章节转场 */
+  #fade{position:fixed;inset:0;background:#060504;z-index:20;opacity:0;pointer-events:none;
+        transition:opacity .45s ease;display:flex;align-items:center;justify-content:center}
+  #fade.on{opacity:1;pointer-events:auto}
+  #fadeText{font-family:var(--serif);font-size:22px;letter-spacing:.4em;color:#e9e2d4;opacity:.9}
+
+  /* 结局 */
+  #veil{position:fixed;inset:0;background:rgba(4,3,3,.72);opacity:0;pointer-events:none;
+        transition:opacity .35s;z-index:8}
+  #veil.on{opacity:1;pointer-events:auto}
+  #ending{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;
+          justify-content:center;gap:14px;padding:26px;text-align:center;
+          opacity:0;pointer-events:none;transition:opacity .6s;
+          background-color:#0a0908;background-size:cover;background-position:center 42%}
+  #ending.on{opacity:1;pointer-events:auto}
+  #ending::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(6,5,4,.55) 0%,rgba(6,5,4,.75) 42%,rgba(6,5,4,.93) 100%)}
+  #ending>*{position:relative;z-index:1}
+  #ending .no{font-size:12px;letter-spacing:.4em;color:var(--orange)}
+  #ending h2{font-family:var(--serif);font-size:38px;letter-spacing:.14em;margin:0}
+  #ending .ep{font-family:var(--serif);font-size:13.5px;color:var(--dim);letter-spacing:.14em}
+  #ending .stat{font-size:11.5px;letter-spacing:.12em;color:rgba(236,229,215,.5)}
+  #ending .body{max-width:26em;font-size:14px;line-height:1.95;color:#ded6c6;text-align:justify;
+                white-space:pre-line}
+  #again{margin-top:4px;padding:11px 24px;border:1px solid var(--line);background:rgba(224,122,63,.12);
+         color:#f0e9db;font-family:var(--serif);letter-spacing:.22em;font-size:14px;cursor:pointer;transition:.3s}
+  #again:hover{border-color:var(--orange);background:rgba(224,122,63,.22)}
+  #toLanding{font-size:12px;letter-spacing:.16em;color:var(--dim);text-decoration:none;
+             border-bottom:1px solid rgba(236,229,215,.2)}
+
+  /* 顶部返回 */
+  #back{position:fixed;z-index:7;top:calc(8px + env(safe-area-inset-top));left:10px;
+        font-size:11.5px;letter-spacing:.16em;color:rgba(236,229,215,.55);text-decoration:none;
+        background:rgba(10,9,8,.5);padding:6px 10px;border:1px solid rgba(236,229,215,.12);border-radius:2px}
+</style>
+</head>
+<body>
+<a id="back" href="index.html">← 入口</a>
+<div id="app">
+  <div id="stats">
+    <div class="chip" data-k="memory">记忆 <b>3</b></div>
+    <div class="chip" data-k="clues">线索 <b>0</b></div>
+    <div class="chip" data-k="zhaoniang">昭娘好感 <b>0</b></div>
+  </div>
+  <div id="stage">
+    <canvas id="cv" width="480" height="320"></canvas>
+    <div id="touch">
+      <div id="dpad">
+        <span></span><button data-dir="up">▲</button><span></span>
+        <button data-dir="left">◀</button><span></span><button data-dir="right">▶</button>
+        <span></span><button data-dir="down">▼</button><span></span>
+      </div>
+      <button id="act">互动</button>
+    </div>
+  </div>
+  <div id="panel">
+    <div id="choices"></div>
+    <div id="box">
+      <div class="head"><span class="t" id="chapterTitle">第一章　皮匠铺夜</span><span class="n" id="pageNo"></span></div>
+      <div class="row">
+        <img id="avatar" src="img_avatar.jpg" alt="">
+        <p id="text"></p>
+      </div>
+      <div id="more">▼</div>
+    </div>
+  </div>
+  <div id="hint">方向键 / WASD 走动 · Z / 回车 互动</div>
+</div>
+
+<div id="fade"><div id="fadeText"></div></div>
+<div id="veil"></div>
+<div id="ending">
+  <div class="no" id="endNo">结局 壹</div>
+  <h2 id="endTitle">忘川缝</h2>
+  <div class="ep" id="endEp"></div>
+  <div class="body" id="endBody"></div>
+  <div class="stat" id="endStat"></div>
+  <button id="again">再来一次</button>
+  <a id="toLanding" href="index.html">回到落地页</a>
+</div>
+
+<script>
+/* ===================== 基础 ===================== */
+const el = id => document.getElementById(id);
+const cv = el('cv'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const W = 480, H = 320;
+const ART = {hero:'hero', workshop:'sc-01', hands:'sc-02', box:'sc-03', ledger:'sc-04', guest:'sc-05', skin:'sc-06',
+  theater:'sc-07', puppets:'sc-08', zhaoniang:'sc-09', burn:'sc-10', puppet:'sc-11',
+  door:'sc-12', shadow:'sc-13', doorhand:'sc-14', court:'sc-15', altar:'sc-16',
+  name:'sc-17', write:'sc-18', ending_skin:'sc-19'};
+const IMG = n => 'img/' + n + '.jpg';
+const STAT = {memory:'记忆', clues:'线索', zhaoniang:'昭娘好感', heart:'人心', truth:'真相', zhiwei:'知微好感'};
+
+const stats = {memory:3, clues:0, zhaoniang:0, heart:0, truth:0, zhiwei:0};
+let mode = 'say';        // explore | say | ask | ending
+let cur = 0;             // 当前章节 0/1/2
+const P = {x:250, y:270, dir:'down', f:0, moving:false};
+const keys = {left:false,right:false,up:false,down:false};
+
+function renderStats(pulse){
+  ['memory','clues','zhaoniang'].forEach(k=>{
+    const c = document.querySelector(`.chip[data-k="${k}"] b`);
+    if(c) c.textContent = stats[k];
+    const chip = document.querySelector(`.chip[data-k="${k}"]`);
+    if(chip && pulse && pulse[k]){
+      chip.classList.remove('up','down'); void chip.offsetWidth;
+      chip.classList.add(pulse[k] > 0 ? 'up' : 'down');
+    }
+  });
+}
+
+/* ===================== 对话系统 ===================== */
+let typeToken = 0, typing = false, curFull = '', sayLines = [], sayPos = 0, sayAfter = null;
+let askPrompt = '', askOpts = [], askIdx = 0, askAfter = null;
+
+function typeText(node, str, done){
+  const my = ++typeToken;
+  node.textContent = '';
+  let i = 0;
+  (function step(){
+    if(my !== typeToken) return;
+    if(i >= str.length){ done && done(); return; }
+    node.textContent += str[i++];
+    setTimeout(step, 16);
+  })();
+}
+
+function say(lines, after){
+  mode = 'say'; sayLines = lines; sayPos = 0; sayAfter = after || null;
+  el('choices').innerHTML = '';
+  el('more').classList.remove('on');
+  showSayLine();
+}
+function showSayLine(){
+  const line = sayLines[sayPos];
+  el('more').classList.remove('on');
+  typing = true; curFull = line;
+  typeText(el('text'), line, ()=>{ typing = false; el('more').classList.add('on'); });
+}
+function advanceSay(){
+  if(typing){ typing = false; typeToken++; el('text').textContent = curFull;
+    el('more').classList.add('on'); return; }
+  if(sayPos < sayLines.length - 1){ sayPos++; showSayLine(); return; }
+  mode = 'explore';
+  if(sayAfter){ const cb = sayAfter; sayAfter = null; cb(); }
+}
+
+function ask(prompt, opts, after){
+  mode = 'ask'; askPrompt = prompt; askOpts = opts; askIdx = 0; askAfter = after || null;
+  el('more').classList.remove('on');
+  el('text').textContent = prompt;
+  renderChoices();
+}
+function renderChoices(){
+  const wrap = el('choices'); wrap.innerHTML = '';
+  askOpts.forEach((o, i)=>{
+    const b = document.createElement('button');
+    b.className = 'ch' + (i === askIdx ? ' sel' : '');
+    const delta = o.fx ? o.fx.map(([k,v])=>`${STAT[k]}${v>0?'+':'−'}${Math.abs(v)}`).join(' · ') : '';
+    b.innerHTML = `<span class="idx">${i===askIdx?'❯':' '}</span><span class="txt">${o.title}${o.hint?`<small>${o.hint}</small>`:''}</span><span class="delta">${delta}</span>`;
+    b.onclick = e => { e.stopPropagation(); pickChoice(i); };
+    wrap.appendChild(b);
+  });
+}
+function pickChoice(i){
+  const o = askOpts[i]; if(!o) return;
+  const pulse = {};
+  (o.fx || []).forEach(([k,v])=>{ stats[k] += v; pulse[k] = v; });
+  let extra = null;
+  if(o.receipt){ stats.clues += 1; pulse.clues = 1; extra = RECEIPT; }
+  renderStats(pulse);
+  el('choices').innerHTML = '';
+  const lines = (o.result || []).slice();
+  if(extra) lines.push(extra);
+  const cb = askAfter; askAfter = null;
+  say(lines, cb);
+}
+
+/* ===================== 剧情与结局 ===================== */
+const RECEIPT = '苏禾想起客人裹工钱的旧收据，摊开给昭娘摸。昭娘摸到纸角的盲印，认出那是司验监开给验魂傀儡的领料票。票上原写着知微的名字，后来被压成了四十七号。难怪那张纸从不曾在账里销掉。';
+
+const ENDINGS = {
+  seam:{no:'结局 壹', title:'忘川缝', ep:'针脚收紧，旧事留住了。', img:'sc-18',
+    body:'昭娘在天亮前推开铺门。她解下眼纱，用苏禾护腕里那根褪色的头绳穿针。苏禾听见第一针落下时，雾里有人喊了她一声阿姐。\n\n昭娘替她缝住了记忆的裂缝。她们把水盆端到灯下，低头一看，盆里只剩一张脸。苏禾先抬眼，昭娘也抬了眼；谁都说不准那是谁的脸。\n\n第二夜，仍有客人来敲门。昭娘在里间应了一声，客人却以为是苏禾。苏禾没有纠正，像平日一样，替她递了线。'},
+  skin:{no:'结局 贰', title:'皮相皆伪', ep:'最后一段，原来也能拿去换。', img:'sc-19',
+    body:'城门开时，她换了一身新皮。连护腕里那根红头绳都没带走，手背却还是粗的。司验监的人把旧物推到桌边，问她要不要带上。\n\n她拿起红头绳。绳结的拐弯处磨得发白，显然是有人一遍遍捻过。她摸了片刻，还是把它同骨针一起留在门槛上。\n\n她走出无骨城，再也想不起自己在找谁。雾快把城墙淹没时，身后仿佛有人追了两步，又停了。她没有回头。'},
+  bone:{no:'结局 叁 · 真结局', title:'骨归骨', ep:'真结局 · 记住他的名字。', img:'sc-17',
+    body:'拓片的刀痕与领料票背面的压印合得严丝合缝。黑影终于松开纸门。它摊开左手，掌心有个还没来得及刮掉的四十七。苏禾知道该翻哪一页了。\n\n灯油只剩一层薄底。她翻开记忆记录册，在第 47 页写下弟弟的名字：苏知微。写到「微」的最后一笔时，她还记得他系绳的手法，就把那只绳结画在旁边。\n\n屋外的高影矮了下去，慢慢收成一个她熟悉的肩膀。苏禾把册子放进木盒，然后合上盒盖。那一次，封线没有自己长出来。'},
+  vessel:{no:'结局 肆', title:'活人的容器', ep:'亲人认得你，账册不认。', img:'sc-16',
+    body:'她认下了弟弟。等执册的人问她怎么证明自己是谁，她想了许久。除了护腕里那根红头绳和满手的针眼，她没有一张盖过印的纸。\n\n司验监的人倒不为难她，只说空龛里正缺一个人。他们把她收进骨龛，挂上一块小牌，编号 47。\n\n隔壁的木板响了两下，过了一会儿，又响一下。从前弟弟回铺怕惊醒她，也是这样叩门的。苏禾抬起手，隔着木板轻轻敲了回去。'}
+};
+
+/* ===================== 房间绘制 ===================== */
+const FLOOR='#2a2018', FLOOR_LINE='#1d1610', WALL='#14100c', WALL2='#0f0c09';
+const WOOD='#4a3725', WOOD2='#33261a', WOOD3='#2a1f15';
+const LEATHER='#5a3f28', LEATHER2='#43301e', PAPER='#c2ad84', PAPER2='#8a7a5c';
+const ORANGE='#e07a3f', RED='#a8322a', INK='#0a0908';
+
+function rect(c,x,y,w,h,col){ c.fillStyle = col; c.fillRect(x,y,w,h); }
+
+function drawFloor(c, base, line, vertical){
+  rect(c,0,0,W,H,base);
+  c.fillStyle = line;
+  if(vertical){
+    for(let x=0;x<W;x+=16) c.fillRect(x,0,1,H);
+    for(let x=0;x<W;x+=16){ const off = ((x/16)%2)*24; for(let y=48+off;y<H;y+=64) c.fillRect(x,y,16,1); }
+  } else {
+    for(let y=48;y<H;y+=16) c.fillRect(0,y,W,1);
+    for(let y=48;y<H;y+=16){ const off = (((y-48)/16)%2)*24; for(let x=off;x<W;x+=64) c.fillRect(x,y,1,16); }
+  }
+}
+
+function glow(c, x, y, r, a, t){
+  const fl = 0.9 + 0.08*Math.sin(t*7) + 0.04*Math.sin(t*13.3);
+  const g = c.createRadialGradient(x, y, 2, x, y, r*fl);
+  g.addColorStop(0, `rgba(255,196,110,${0.36*a})`);
+  g.addColorStop(0.35, `rgba(240,150,60,${0.15*a})`);
+  g.addColorStop(1, 'rgba(240,150,60,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r*fl, 0, Math.PI*2); c.fill();
+}
+
+/* 皮匠铺（第一章 / 第三章共用） */
+function workshopStatic(c, ch3){
+  drawFloor(c, FLOOR, FLOOR_LINE);
+  rect(c,0,0,W,48,WALL);
+  rect(c,0,46,W,2,'#0c0906');
+  rect(c,0,0,22,H,WALL2); rect(c,W-22,0,22,H,WALL2); rect(c,0,H-14,W,14,WALL2);
+  rect(c,0,10,W,3,'#1e1610');
+  rect(c,120,0,6,48,'#1e1610'); rect(c,352,0,6,48,'#1e1610');
+  /* 挂着的皮革 */
+  [[36,14,44,22],[96,10,36,26],[286,16,40,20],[366,12,46,24]].forEach(([x,y,w,h])=>{
+    rect(c,x,y,w,h,'#4a3524'); rect(c,x+w*0.3,y+h*0.5,w*0.4,h*0.5,'#3a2a1c');
+  });
+  /* 纸门 */
+  rect(c,206,0,68,48,'#0f0b08');
+  rect(c,210,0,60,44,PAPER);
+  c.fillStyle = PAPER2;
+  for(let i=1;i<4;i++) c.fillRect(210+i*15,0,1,44);
+  for(let j=1;j<3;j++) c.fillRect(210,j*15,60,1);
+  /* 门槛光 */
+  c.fillStyle = 'rgba(240,180,90,.16)'; c.fillRect(210,44,60,3);
+  /* 工作台 */
+  rect(c,80,132,176,14,WOOD); rect(c,80,146,176,44,WOOD2);
+  rect(c,86,190,10,34,WOOD3); rect(c,240,190,10,34,WOOD3);
+  rect(c,96,124,40,10,'#5a3f28'); rect(c,200,122,34,10,'#4a3524');
+  /* 工具 */
+  rect(c,112,118,2,14,'#8a7a5c'); rect(c,120,118,2,12,'#8a7a5c');
+  /* 油灯 */
+  rect(c,150,116,8,10,'#2a2218'); rect(c,152,112,4,5,'#1a150f');
+  c.fillStyle = '#f0c070'; c.fillRect(152,108,4,4);
+  /* 木盒（红线） */
+  rect(c,176,146,38,26,'#3d2b1a');
+  rect(c,176,146,38,6,'#4c3724');
+  c.fillStyle = RED; c.fillRect(176,158,38,2); c.fillRect(193,146,2,26);
+  /* 账册小几 */
+  rect(c,330,118,60,10,WOOD); rect(c,336,128,8,26,WOOD3); rect(c,376,128,8,26,WOOD3);
+  rect(c,342,110,34,4,'#d9cfbb');
+  /* 皮革架 */
+  rect(c,412,60,8,80,WOOD3); rect(c,460,60,8,80,WOOD3); rect(c,412,66,56,4,WOOD3);
+  rect(c,418,72,18,44,'#5a3f28'); rect(c,442,72,18,50,'#4a3524');
+  if(ch3){
+    /* 翻倒的烛台 + 火 */
+    rect(c,96,150,20,4,'#6a5a3c'); rect(c,100,154,4,8,'#4a3a2c');
+    c.fillStyle = '#ffb04a'; c.beginPath(); c.arc(114,146,5,0,Math.PI*2); c.fill();
+    /* 拓片 */
+    rect(c,200,150,30,20,'#cfc19b'); c.fillStyle='#6a5a3c';
+    c.fillRect(204,154,22,1); c.fillRect(204,158,16,1); c.fillRect(204,162,19,1);
+  }
+}
+function workshopDynamic(c, t, ch3){
+  glow(c, 154, 112, 90, 1, t);
+  if(ch3){
+    /* 火 */
+    glow(c, 114, 146, 70, 0.9, t);
+    /* 纸门上的巨大黑影 */
+    c.save();
+    c.beginPath(); c.rect(210,0,60,44); c.clip();
+    const sw = Math.sin(t*1.1)*2;
+    c.fillStyle = 'rgba(8,6,6,.84)';
+    c.beginPath();
+    c.moveTo(228+sw,4); c.lineTo(246+sw,2); c.lineTo(254+sw,14);
+    c.lineTo(260+sw,28); c.lineTo(264+sw,46); c.lineTo(218+sw,46);
+    c.lineTo(224+sw,28); c.lineTo(220+sw,14); c.closePath(); c.fill();
+    for(let i=0;i<7;i++){
+      const y = 8 + i*5;
+      c.beginPath();
+      c.moveTo(252+sw, y); c.lineTo(258+sw, y-3); c.lineTo(258+sw, y+2); c.closePath(); c.fill();
+    }
+    c.beginPath(); c.moveTo(232+sw,10); c.lineTo(240+sw,18); c.lineTo(236+sw,30); c.lineTo(228+sw,26); c.closePath(); c.fill();
+    c.restore();
+  }
+  /* 尘埃 */
+  c.fillStyle = 'rgba(240,220,180,.22)';
+  for(let i=0;i<14;i++){
+    const x = 150 + ((i*47) % 120), y = 90 + ((i*31) % 80) + Math.sin(t*0.8+i)*4;
+    c.fillRect(x, y, 1, 1);
+  }
+}
+
+/* 傀儡戏棚（第二章） */
+function theaterStatic(c){
+  drawFloor(c, '#241c15', '#1a140f', true);
+  rect(c,0,0,W,44,'#0f0c09');
+  rect(c,0,0,22,H,'#0c0906'); rect(c,W-22,0,22,H,'#0c0906'); rect(c,0,H-14,W,14,'#0c0906');
+  /* 梁 */
+  rect(c,0,30,W,5,'#1e1610'); rect(c,0,56,W,3,'#1a120c');
+  /* 一排吊着的木偶 */
+  for(let i=0;i<8;i++){
+    const x = 44 + i*50;
+    const oy = 30 + (i%2)*6;
+    c.fillStyle = '#3a3026'; c.fillRect(x+8, 0, 1, oy+2);
+    rect(c, x+4, oy, 9, 7, '#c9a67e');                    /* 头 */
+    rect(c, x+3, oy-1, 11, 3, '#2a221a');                 /* 头发 */
+    rect(c, x+5, oy+3, 2, 1, '#1a140f'); rect(c, x+9, oy+3, 2, 1, '#1a140f');
+    rect(c, x+3, oy+8, 11, 15, '#5a4a3a');                /* 身体 */
+    rect(c, x+1, oy+9, 3, 10, '#4a3a2e'); rect(c, x+13, oy+9, 3, 10, '#4a3a2e'); /* 手臂 */
+    rect(c, x+5, oy+23, 3, 9, '#3a2e24'); rect(c, x+10, oy+23, 3, 9, '#3a2e24'); /* 腿 */
+  }
+  /* 后台堆着的皮骨 */
+  rect(c,60,150,48,26,'#3a2e24'); rect(c,66,144,20,10,'#4a3a2e');
+  rect(c,80,230,54,22,'#33291f'); rect(c,90,224,22,10,'#43354a');
+  /* 油灯 */
+  rect(c,330,186,8,10,'#2a2218'); c.fillStyle = '#f0c070'; c.fillRect(332,180,4,6);
+  /* 木偶（地上） */
+  rect(c,150,214,22,6,'#5a4a3a'); rect(c,158,220,12,10,'#4a3a2e');
+  rect(c,148,222,4,10,'#3a2e24'); /* 垂着的右手 */
+  /* 昭娘：坐着的影子 */
+  rect(c,246,144,18,14,'#2a2218');           /* 头发 */
+  rect(c,250,157,11,12,'#d3a882');           /* 脸 */
+  c.fillStyle = '#d9cfbb'; c.fillRect(247,153,17,4); /* 白纱 */
+  rect(c,244,169,24,28,'#5a4a3a');           /* 上衣 */
+  rect(c,240,196,32,20,'#3a2e24');           /* 裙 */
+  rect(c,268,170,12,20,'#43354a');           /* 袖 */
+  rect(c,236,214,10,8,'#2a2218');            /* 凳 */
+  /* 膝边木偶 */
+  rect(c,270,192,16,5,'#c9a67e'); rect(c,276,197,10,10,'#5a4a3a');
+}
+function theaterDynamic(c, t){
+  glow(c, 334, 184, 96, 1, t);
+  c.fillStyle = 'rgba(240,220,180,.2)';
+  for(let i=0;i<12;i++){
+    const x = 120 + ((i*53) % 200), y = 100 + ((i*37) % 100) + Math.sin(t*0.7+i)*5;
+    c.fillRect(x, y, 1, 1);
+  }
+  /* 木偶轻晃 */
+  c.save(); c.translate(300, 40); c.rotate(Math.sin(t*1.3)*0.05);
+  rect(c, -4, 0, 8, 16, '#3a2e24');
+  c.restore();
+}
+
+/* ===================== 苏禾像素小人 ===================== */
+function drawSuhe(c, x, y, dir, frame){
+  c.save();
+  c.translate(x, y);
+  c.scale(1.45, 1.45);
+  const R = (dx,dy,w,h,col)=>{ c.fillStyle = col; c.fillRect(-9+dx, -30+dy, w, h); };
+  /* 影子 */
+  c.fillStyle = 'rgba(0,0,0,.42)';
+  c.beginPath(); c.ellipse(0, -1, 10, 4, 0, 0, Math.PI*2); c.fill();
+
+  const hair='#17120e', skin='#d3a882', scar='#9e4f3b', shirt='#3a3a3e',
+        apron='#6b4a2e', apron2='#553a24', pants='#25211d', sandal='#b3946a', red='#a8322a';
+
+  /* 腿（走路两帧） */
+  if(frame){
+    R(4,24,5,4,pants); R(10,24,5,5,pants);
+    R(3,28,7,2,sandal); R(10,29,7,2,sandal);
+  } else {
+    R(4,24,5,5,pants); R(10,24,5,4,pants);
+    R(3,29,7,2,sandal); R(10,28,7,2,sandal);
+  }
+  /* 围裙下摆 */
+  R(4,19,11,6,apron); R(5,22,9,3,apron2);
+  /* 上衣 */
+  R(3,14,6,7,shirt); R(10,14,6,7,shirt);
+  /* 围裙上身 + 口袋 */
+  R(5,15,9,6,apron); R(6,17,4,2,apron2);
+  /* 手臂 */
+  R(1,15,2,5,shirt); R(15,15,2,5,shirt);
+  R(1,20,2,3,skin); R(15,20,2,3,skin);
+  /* 左腕红头绳 */
+  R(14,21,4,2,red);
+  /* 颈 + 缝合疤 */
+  R(8,10,3,2,skin); R(9,10,1,2,scar);
+  /* 脸 / 头发 */
+  if(dir === 'up'){
+    R(5,4,9,7,hair); R(4,0,11,5,hair);
+    R(4,2,2,6,hair); R(12,2,2,6,hair);
+    R(8,-1,4,3,hair);
+    R(15,2,3,1,sandal);
+    /* 背后交叉围裙带 */
+    R(6,15,2,7,apron2); R(10,15,2,7,apron2);
+  } else if(dir === 'left' || dir === 'right'){
+    R(4,0,11,5,hair); R(5,4,9,7,skin);
+    R(dir==='left'?4:12,2,2,6,hair);
+    R(8,-1,4,3,hair); R(15,2,3,1,sandal);
+    R(dir==='left'?6:11,7,2,2,hair);      /* 一只眼 */
+    R(dir==='left'?8:10,10,2,1,'#7a4a3a');
+  } else {
+    R(4,0,11,5,hair); R(4,2,2,6,hair); R(12,2,2,6,hair);
+    R(5,4,9,7,skin);
+    R(8,-1,4,3,hair); R(15,2,3,1,sandal);
+    R(6,7,2,2,hair); R(11,7,2,2,hair);
+    R(8,10,3,1,'#7a4a3a');
+  }
+  c.restore();
+}
+
+/* ===================== 房间数据 ===================== */
+function makeBg(fn){
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  fn(x); return c;
+}
+const ROOMS = [
+  {
+    id:'shop', title:'第一章　皮匠铺夜', spawn:{x:250, y:270},
+    blocked:[{x:78,y:122,w:180,h:70},{x:328,y:108,w:66,h:48},{x:410,y:58,w:58,h:84}],
+    static: c => workshopStatic(c, false),
+    dynamic: (c,t) => workshopDynamic(c, t, false),
+    items:[
+      {id:'box', x:176, y:146, w:38, h:26, label:'木盒', reach:62, act: ch1Box},
+      {id:'guest', x:210, y:0, w:60, h:48, label:'纸门', reach:96, act: ch1Guest},
+      {id:'ledger', x:342, y:108, w:34, h:24, label:'账册', reach:56, act: ch1Ledger},
+      {id:'table', x:130, y:140, w:60, h:30, label:'工作台', reach:60, act: ch1Table},
+      {id:'rack', x:418, y:70, w:42, h:52, label:'皮革架', reach:60, act: ch1Rack}
+    ]
+  },
+  {
+    id:'theater', title:'第二章　傀儡戏棚', spawn:{x:300, y:270},
+    blocked:[{x:244,y:144,w:34,h:70},{x:56,y:140,w:56,h:38},{x:78,y:220,w:60,h:34}],
+    static: c => theaterStatic(c),
+    dynamic: (c,t) => theaterDynamic(c, t),
+    items:[
+      {id:'zhaoniang', x:244, y:144, w:34, h:70, label:'昭娘', reach:70, act: ch2Zhaoniang},
+      {id:'puppet', x:146, y:212, w:30, h:22, label:'木偶', reach:54, act: ch2Puppet},
+      {id:'lamp', x:330, y:180, w:16, h:16, label:'油灯', reach:50, act: ch2Lamp},
+      {id:'pelt', x:58, y:142, w:52, h:36, label:'皮骨', reach:54, act: ch2Pelt}
+    ]
+  },
+  {
+    id:'door', title:'第三章　门外黑影', spawn:{x:250, y:270},
+    blocked:[{x:78,y:122,w:180,h:70},{x:328,y:108,w:66,h:48},{x:410,y:58,w:58,h:84}],
+    static: c => workshopStatic(c, true),
+    dynamic: (c,t) => workshopDynamic(c, t, true),
+    items:[
+      {id:'shadow', x:210, y:0, w:60, h:48, label:'纸门上的黑影', reach:98, act: ch3Shadow},
+      {id:'scraper', x:198, y:148, w:34, h:24, label:'雕骨拓片', reach:54, act: ch3Scraper},
+      {id:'candle', x:100, y:140, w:24, h:16, label:'翻倒的烛台', reach:74, act: ch3Candle},
+      {id:'rack', x:418, y:70, w:42, h:52, label:'火舌', reach:60, act: ch3Fire}
+    ]
+  }
+];
+ROOMS.forEach(r=>{ r.bg = makeBg(r.static); });
+
+/* ===================== 第一章对话 ===================== */
+const OPT1 = [
+  {title:'打开木盒', hint:'把灯移近封口。', fx:[['memory',-1],['clues',1]], result:[
+    '盒里没有人，只有一张没有脸的人皮。封线一断，苏禾忽然想不起弟弟第一次叫她阿姐时，声音是什么样的。',
+    '一道冷光从盒沿打上来，皮面浮起一张脸的轮廓。那张脸张了张嘴，无声地念了两个字。她辨出的是「戏棚」。']},
+  {title:'先接活凑钱', hint:'门外的客人还在等。', fx:[['heart',1],['zhaoniang',1]], result:[
+    '她把木盒推到桌角，低头缝完客人的皮囊。客人用一张旧收据裹着铜钱，临走只说，这针脚跟昭娘从前认得的那家一模一样。',
+    '天亮时，盒子上多了一道她没缝过的线。针从里往外走，收尾的结却很眼熟。她收好那张皱纸，等到戏棚开门。']}
+];
+function ch1Box(){
+  say(['墙角那只封着红线的木盒。那根线与她左腕护腕里的红头绳是同一种结。',
+       '弟弟失踪三年，木盒昨夜才被人放到门槛上。'],
+    ()=> ask('先动哪一根线？', OPT1, ()=> goChapter(1)));
+}
+function ch1Guest(){
+  say(['门外等着补皮的客人叩了第二下门。',
+       '她还留着三段不肯出手的记忆。'],
+    ()=> ask('先动哪一根线？', OPT1, ()=> goChapter(1)));
+}
+function ch1Ledger(){ say(['账册上记着本月未结的账，有几行被人撕去了。','纸角留着一枚模糊的盲印。']); }
+function ch1Table(){ say(['油灯照着一小方工作台，桌上摊着没缝完的皮囊。','针线都还在。']); }
+function ch1Rack(){ say(['墙上挂着几张裁好的皮革，雾从门缝里钻进来，把它们的边角打湿了。']); }
+
+/* ===================== 第二章对话 ===================== */
+function ch2Zhaoniang(){
+  say(['昭娘坐在阴影里，眼上蒙着白纱。她听见苏禾进来，没问姓名，先把脚边的油灯拨近了些。',
+       '「你要问你弟弟，还是问那张皮？」','「真话按段算，烧掉一段记忆，换一句。」'],
+    ()=> ask('要一个答案，还是先接回一根线？', [
+      {title:'烧一段记忆换真话', hint:'昭娘答应只说真话。', fx:[['memory',-1],['truth',1]], receipt: stats.heart>0, result:[
+        '灯芯轻轻一响。苏禾还记得给弟弟煮过一碗长寿面，也记得他把碗捧得太近，烫红了指尖。可是那天是几月几日，她怎么也想不起来。',
+        '昭娘说：「司验监在找一张会记住人的皮。人的名字若没入册，换几次皮，连自己的亲人都不认得。」']},
+      {title:'用骨针修好傀儡', hint:'捡起掉在昭娘膝边的线头。', fx:[['zhaoniang',2]], result:[
+        '苏禾把断掉的线藏进木腕里，再试着拨了一拨。木偶抬起手，替她挡下一阵穿堂风。灯火只晃了一下，没有灭。',
+        '昭娘伸手摸了摸新结。「你像你弟弟，手比嘴快。」她没再提收账，倒是问苏禾还留不留着那根头绳。']}
+    ], ()=> goChapter(2)));
+}
+function ch2Puppet(){ say(['一只提线木偶垂着右手，手腕断了一截线。','线头散在膝头，旁边落着一根骨针。']); }
+function ch2Lamp(){ say(['油灯被拨近了，灯芯微微地响。']); }
+function ch2Pelt(){ say(['后台堆着无主的皮骨，有的拴了纸签，有的只留了穿绳的孔。']); }
+
+/* ===================== 第三章对话 ===================== */
+const OPT3 = [
+  {title:'认亲', hint:'隔着门，叫出弟弟的乳名。', fx:[['zhiwei',1]], result:[
+    '「小满。」苏禾没敢叫第二声。小时候弟弟躲在铺里等她打烊，听见这两个字，总会故意晚一步才应。',
+    '黑影停了三息，退开半步。纸门上空出一小块灯光。她听见门外有人压低声音，问：你又是谁？']},
+  {title:'装不认识、递出裴砚的雕骨证据', hint:'不出声，把拓片递过门槛。', fx:[['clues',1]], result:[
+    '她把雕骨刀痕的拓片从门缝塞出去。黑影接住了，指节一松，那张纸却没有落地。它翻过纸页，在一处细小的回刀上停住指尖。',
+    '苏禾始终没有喊它。她看着一小撮灰从门缝卷出去，才发现自己另一只手一直按着左腕那根红头绳。']}
+];
+function ch3Shadow(){
+  say(['纸门上投出一个远大于人的黑影，压过门楣，一直伸到梁底。它停住不动。',
+       '苏禾不知道门外的东西认得哪一样：裴砚的刀痕，还是她叫了许多年的乳名。'],
+    ()=> ask('隔着一层纸，你要让它认什么？', OPT3, ()=> finish()));
+}
+function ch3Scraper(){ say(['工作台下压着裴砚留下的雕骨拓片。','每一把刀都有自己的手劲。']); }
+function ch3Candle(){ say(['烛台翻倒了，火舌舔上悬挂的皮革。']); }
+function ch3Fire(){ say(['火舌舔上悬挂的皮革，屋里全是焦味。','纸门上那只手也攥了起来。']); }
+
+/* ===================== 流程 ===================== */
+function setRoom(i, intro){
+  cur = i;
+  const room = ROOMS[i];
+  el('chapterTitle').textContent = room.title;
+  P.x = room.spawn.x; P.y = room.spawn.y; P.dir = 'down'; P.moving = false;
+  if(intro){ mode = 'say'; say(intro, ()=>{}); }
+  else { mode = 'explore'; typeToken++; typing = false; el('text').textContent = ''; el('more').classList.remove('on'); el('choices').innerHTML = ''; }
+  renderStats();
+}
+
+function goChapter(i){
+  const room = ROOMS[i];
+  const fade = el('fade'); el('fadeText').textContent = room.title;
+  fade.classList.add('on');
+  setTimeout(()=>{
+    const intros = [
+      null,
+      ['破戏棚里没有看客。提线木偶挨着梁吊了一排。','风进来的时候，木脑袋都转向同一处，停下时却只有一只还在微微摇晃。'],
+      ['回铺不久，烛台翻倒，火舌舔上悬挂的皮革。','纸门上投出一个远大于人的黑影，压过门楣，一直伸到梁底。它停住不动。']
+    ];
+    setRoom(i, intros[i]);
+    setTimeout(()=> fade.classList.remove('on'), 280);
+  }, 420);
+}
+
+function finish(){
+  const st = stats;
+  let key = 'vessel';
+  if(st.zhaoniang >= 2) key = 'seam';
+  else if(st.memory <= 1) key = 'skin';
+  else if(st.clues >= 2 && st.memory >= 2) key = 'bone';
+  showEnding(key);
+}
+function showEnding(key){
+  mode = 'ending';
+  const e = ENDINGS[key];
+  el('ending').style.backgroundImage = `linear-gradient(180deg,rgba(6,5,4,.35),rgba(6,5,4,.75)), url(${IMG(e.img)})`;
+  el('endNo').textContent = e.no;
+  el('endTitle').textContent = e.title;
+  el('endEp').textContent = e.ep;
+  el('endBody').textContent = e.body;
+  const st = stats;
+  el('endStat').textContent = `记忆 ${st.memory}　·　线索 ${st.clues}　·　昭娘好感 ${st.zhaoniang}` +
+    (st.heart ? `　·　人心 ${st.heart}` : '') + (st.truth ? `　·　真相 ${st.truth}` : '') +
+    (st.zhiwei ? `　·　知微好感 ${st.zhiwei}` : '');
+  el('veil').classList.add('on');
+  setTimeout(()=> el('ending').classList.add('on'), 180);
+}
+function resetGame(){
+  Object.assign(stats, {memory:3, clues:0, zhaoniang:0, heart:0, truth:0, zhiwei:0});
+  el('veil').classList.remove('on'); el('ending').classList.remove('on');
+  setRoom(0, ['无骨城的夜总是先起雾，苏禾替活人缝皮，也替死人留骨。',
+              '方向键 / WASD 走动，靠近物件按 Z 或回车互动。']);
+}
+
+/* ===================== 输入 ===================== */
+function nearItem(){
+  const room = ROOMS[cur];
+  let best = null, bd = 1e9;
+  room.items.forEach(it=>{
+    const cx = it.x + it.w/2, cy = it.y + it.h/2;
+    const d = Math.hypot(P.x - cx, P.y - cy);
+    const reach = it.reach || Math.max(it.w, it.h)/2 + 34;
+    if(d < reach && d < bd){ bd = d; best = it; }
+  });
+  return best;
+}
+function action(){
+  if(mode === 'say'){ advanceSay(); return; }
+  if(mode === 'ask'){ pickChoice(askIdx); return; }
+  if(mode === 'explore'){
+    const it = nearItem();
+    if(it && it.act) it.act();
+  }
+}
+function moveStart(dir){ return ()=>{}; }
+document.addEventListener('keydown', e=>{
+  const k = e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A') keys.left = true;
+  if(k==='ArrowRight'||k==='d'||k==='D') keys.right = true;
+  if(k==='ArrowUp'||k==='w'||k==='W') keys.up = true;
+  if(k==='ArrowDown'||k==='s'||k==='S') keys.down = true;
+  if(k==='z'||k==='Z'||k==='Enter'||k===' '){ e.preventDefault(); action(); }
+  if(mode === 'ask'){
+    if(k==='ArrowUp'||k==='w'||k==='W'){ askIdx = (askIdx - 1 + askOpts.length) % askOpts.length; renderChoices(); e.preventDefault(); }
+    if(k==='ArrowDown'||k==='s'||k==='S'){ askIdx = (askIdx + 1) % askOpts.length; renderChoices(); e.preventDefault(); }
+    if(k==='1'||k==='2'){ const i = +k - 1; if(askOpts[i]) pickChoice(i); }
+  }
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)) e.preventDefault();
+});
+document.addEventListener('keyup', e=>{
+  const k = e.key;
+  if(k==='ArrowLeft'||k==='a'||k==='A') keys.left = false;
+  if(k==='ArrowRight'||k==='d'||k==='D') keys.right = false;
+  if(k==='ArrowUp'||k==='w'||k==='W') keys.up = false;
+  if(k==='ArrowDown'||k==='s'||k==='S') keys.down = false;
+});
+el('stage').addEventListener('click', ()=> action());
+el('panel').addEventListener('click', e=>{ if(e.target.closest('.ch')) return; action(); });
+el('again').addEventListener('click', resetGame);
+
+/* 触屏 */
+if('ontouchstart' in window || navigator.maxTouchPoints > 0){
+  el('touch').classList.add('on');
+  document.querySelectorAll('#dpad button').forEach(b=>{
+    const d = b.dataset.dir;
+    const on = e=>{ e.preventDefault(); keys[d] = true; };
+    const off = e=>{ e.preventDefault(); keys[d] = false; };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
+    b.addEventListener('touchstart', on, {passive:false});
+    b.addEventListener('touchend', off, {passive:false});
+  });
+  el('act').addEventListener('pointerdown', e=>{ e.preventDefault(); action(); });
+}
+
+/* ===================== 更新与绘制 ===================== */
+function blockedAt(x, y){
+  if(x < 30 || x > W - 30 || y < 66 || y > H - 22) return true;
+  const room = ROOMS[cur];
+  return room.blocked.some(r => x > r.x - 6 && x < r.x + r.w + 6 && y > r.y - 6 && y < r.y + r.h + 6);
+}
+function update(dt, t){
+  if(mode !== 'explore') return;
+  let vx = 0, vy = 0;
+  if(keys.left) vx -= 1;
+  if(keys.right) vx += 1;
+  if(keys.up) vy -= 1;
+  if(keys.down) vy += 1;
+  if(vx || vy){
+    const len = Math.hypot(vx, vy); vx /= len; vy /= len;
+    const sp = 92, nx = P.x + vx * sp * dt, ny = P.y + vy * sp * dt;
+    if(!blockedAt(nx, P.y)) P.x = nx;
+    if(!blockedAt(P.x, ny)) P.y = ny;
+    if(Math.abs(vx) > Math.abs(vy)) P.dir = vx < 0 ? 'left' : 'right';
+    else P.dir = vy < 0 ? 'up' : 'down';
+    P.f += dt * 9; P.moving = true;
+  } else { P.moving = false; P.f = 0; }
+}
+let lastTs = 0;
+function loop(ts){
+  const t = ts / 1000;
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts;
+  update(dt, t);
+
+  const room = ROOMS[cur];
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(room.bg, 0, 0);
+  room.dynamic(ctx, t);
+
+  /* 可互动提示 */
+  if(mode === 'explore'){
+    const it = nearItem();
+    if(it){
+      const bx = it.x + it.w/2, by = it.y - 10;
+      ctx.fillStyle = 'rgba(10,9,8,.85)';
+      ctx.fillRect(bx - 9, by - 9, 18, 18);
+      ctx.strokeStyle = ORANGE; ctx.lineWidth = 1;
+      ctx.strokeRect(bx - 8.5, by - 8.5, 17, 17);
+      ctx.fillStyle = '#f0e9db';
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Z', bx, by + 0.5);
+      el('hint').textContent = 'Z / 回车 · ' + it.label;
+    } else {
+      el('hint').textContent = '方向键 / WASD 走动 · Z / 回车 互动';
+    }
+  } else {
+    el('hint').textContent = mode === 'ask' ? '↑↓ 选择 · Z / 回车 确认' : 'Z / 回车 继续';
+  }
+
+  drawSuhe(ctx, P.x, P.y, P.dir, P.moving ? Math.floor(P.f) % 2 : 0);
+
+  /* 暗角 */
+  const vg = ctx.createRadialGradient(W/2, H/2, H*0.35, W/2, H/2, H*0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+  requestAnimationFrame(loop);
+}
+
+/* ===================== 启动 ===================== */
+resetGame();
+requestAnimationFrame(loop);
+
+/* 预览参数：?ch=2 跳章；?talk=zhaoniang 自动对话；?ending=bone 看结局 */
+(function dev(){
+  const q = new URLSearchParams(location.search);
+  if(q.get('ending')){
+    showEnding(q.get('ending'));
+    return;
+  }
+  if(q.get('ch')){
+    const n = Math.max(1, Math.min(3, +q.get('ch'))) - 1;
+    setRoom(n, null);
+  }
+  if(q.get('ask')){
+    setTimeout(()=> ask('先动哪一根线？', OPT1, ()=>{}), 400);
+  }
+  if(q.get('talk')){
+    setTimeout(()=>{
+      const it = ROOMS[cur].items.find(i => i.id === q.get('talk'));
+      if(it && it.act) it.act();
+    }, 300);
+  }
+})();
+</script>
+</body>
+</html>
