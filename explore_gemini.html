@@ -2,21 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>归骨录·皮匠铺</title>
 <style>
   :root {
     --bg: #0a0908;
-    --panel: #141210;
-    --panel-2: #1c1916;
+    --panel: #13110f;
+    --panel-2: #1b1714;
     --border: #3a3028;
-    --border-bright: #e07a3f;
+    --border-soft: rgba(224, 122, 63, 0.28);
     --accent: #e07a3f;
-    --accent-soft: rgba(224, 122, 63, 0.22);
-    --text: #dfd5c8;
-    --muted: #8f8275;
-    --danger: #c85242;
-    --good: #8eb486;
+    --accent-warm: #f3a669;
+    --cold: #6b93b8;
+    --text: #e2d8cb;
+    --muted: #8f8274;
+    --danger: #cc5949;
+    --good: #8db384;
     --font-title: "Songti SC", "STSong", "SimSun", "Noto Serif SC", Georgia, serif;
     --font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Courier New", monospace;
   }
@@ -33,8 +34,8 @@
     width: 100%;
     min-height: 100%;
     background:
-      radial-gradient(circle at 50% 18%, rgba(224, 122, 63, 0.08), transparent 55%),
-      radial-gradient(circle at 50% 100%, rgba(45, 34, 26, 0.4), transparent 60%),
+      radial-gradient(circle at 50% 15%, rgba(224, 122, 63, 0.11), transparent 52%),
+      radial-gradient(circle at 50% 100%, rgba(56, 40, 28, 0.42), transparent 60%),
       var(--bg);
     color: var(--text);
     font-family: var(--font-mono);
@@ -46,23 +47,78 @@
     justify-content: center;
     align-items: center;
     min-height: 100dvh;
-    padding: 8px;
+    padding: env(safe-area-inset-top, 6px) 6px env(safe-area-inset-bottom, 6px);
   }
 
   .app-shell {
     position: relative;
     width: 100%;
-    max-width: 460px;
-    min-height: min(820px, calc(100dvh - 16px));
-    background: linear-gradient(180deg, #100e0c 0%, #0a0908 100%);
-    border: 1px solid #2b231d;
+    max-width: 468px;
+    min-height: min(830px, calc(100dvh - 12px));
+    background: linear-gradient(180deg, #110f0d 0%, #090807 100%);
+    border: 1px solid #302720;
     box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.85),
-      0 0 0 1px rgba(224, 122, 63, 0.08) inset;
+      0 26px 70px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(224, 122, 63, 0.12) inset,
+      0 0 42px rgba(224, 122, 63, 0.06);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     border-radius: 6px;
+  }
+
+  /* 全局电影胶片噪点与微暗角叠加 */
+  .app-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .app-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 39;
+    box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.62);
+  }
+
+  /* 细腻雕花边角工具类 */
+  .ornate-box {
+    position: relative;
+    border: 1px solid rgba(224, 122, 63, 0.42);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.85) inset,
+      0 0 0 3px rgba(224, 122, 63, 0.08) inset,
+      0 14px 36px rgba(0, 0, 0, 0.85);
+  }
+
+  .ornate-box::before,
+  .ornate-box::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--accent);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .ornate-box::before {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+
+  .ornate-box::after {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
   }
 
   /* 顶部 HUD */
@@ -70,9 +126,9 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 10px 12px 9px;
-    background: linear-gradient(180deg, #171411 0%, #100e0c 100%);
-    border-bottom: 1px solid var(--border);
+    padding: 9px 12px 8px;
+    background: linear-gradient(180deg, #181411 0%, #100e0c 100%);
+    border-bottom: 1px solid #2e251e;
     z-index: 5;
   }
 
@@ -86,9 +142,9 @@
   .chapter-badge {
     font-family: var(--font-title);
     font-size: 15px;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    text-shadow: 0 0 12px rgba(224, 122, 63, 0.35);
+    letter-spacing: 0.14em;
+    color: var(--accent-warm);
+    text-shadow: 0 0 14px rgba(224, 122, 63, 0.45);
     white-space: nowrap;
   }
 
@@ -99,15 +155,15 @@
   }
 
   .mini-btn {
-    background: #1b1714;
-    border: 1px solid #382e26;
+    background: rgba(27, 23, 20, 0.9);
+    border: 1px solid #3c3128;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 11px;
     padding: 3px 7px;
-    border-radius: 3px;
+    border-radius: 2px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.16s ease;
   }
 
   .mini-btn:hover, .mini-btn:active {
@@ -126,9 +182,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 4px 8px;
-    background: rgba(255, 240, 224, 0.03);
+    background: linear-gradient(180deg, rgba(255, 232, 210, 0.04), rgba(0, 0, 0, 0.25));
     border: 1px solid #2c241e;
-    border-radius: 3px;
+    border-radius: 2px;
     font-size: 12px;
   }
 
@@ -144,24 +200,17 @@
     transition: color 0.25s, transform 0.25s;
   }
 
-  .stat-val.flash-up {
-    color: var(--good);
-    transform: scale(1.2);
-  }
-
-  .stat-val.flash-down {
-    color: var(--danger);
-    transform: scale(1.2);
-  }
+  .stat-val.flash-up { color: var(--good); transform: scale(1.22); }
+  .stat-val.flash-down { color: var(--danger); transform: scale(1.22); }
 
   /* 舞台区 */
   .stage-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 420 / 360;
-    background: #080706;
+    background: #070606;
     overflow: hidden;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #2e251e;
   }
 
   canvas#gameCanvas {
@@ -178,18 +227,20 @@
     top: 10px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    max-width: calc(100% - 24px);
-    padding: 7px 14px;
-    background: rgba(14, 11, 9, 0.9);
-    border: 1px solid var(--accent);
-    box-shadow: 0 0 18px rgba(224, 122, 63, 0.35), 0 4px 14px rgba(0, 0, 0, 0.7);
-    color: #f4e6d6;
+    max-width: calc(100% - 22px);
+    padding: 6px 14px;
+    background: linear-gradient(90deg, rgba(14, 11, 9, 0.72), rgba(22, 16, 12, 0.94), rgba(14, 11, 9, 0.72));
+    border-top: 1px solid rgba(224, 122, 63, 0.7);
+    border-bottom: 1px solid rgba(224, 122, 63, 0.7);
+    border-left: none;
+    border-right: none;
+    box-shadow: 0 0 22px rgba(224, 122, 63, 0.28), 0 6px 16px rgba(0, 0, 0, 0.75);
+    color: #f6e8d8;
     font-size: 12px;
-    letter-spacing: 0.04em;
-    border-radius: 3px;
+    letter-spacing: 0.05em;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease;
     cursor: pointer;
     z-index: 6;
     white-space: nowrap;
@@ -203,21 +254,31 @@
     pointer-events: auto;
   }
 
+  .interact-banner.visited {
+    border-color: rgba(155, 138, 122, 0.5);
+    color: #b7aa9c;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+  }
+
   .interact-banner .key-cap {
     display: inline-block;
     padding: 0 5px;
-    margin-right: 4px;
-    border: 1px solid var(--accent);
-    color: var(--accent);
+    margin-right: 5px;
+    border: 1px solid currentColor;
+    color: var(--accent-warm);
     font-weight: 700;
     border-radius: 2px;
-    font-size: 11px;
+    font-size: 10.5px;
+  }
+
+  .interact-banner.visited .key-cap {
+    color: #9e9183;
   }
 
   /* 数值浮动提示 */
   .toast-stack {
     position: absolute;
-    top: 48px;
+    top: 46px;
     right: 10px;
     display: flex;
     flex-direction: column;
@@ -227,39 +288,41 @@
   }
 
   .stat-toast {
-    padding: 4px 9px;
-    background: rgba(16, 13, 11, 0.92);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    font-size: 12px;
+    padding: 4px 10px;
+    background: rgba(14, 11, 9, 0.92);
+    border: 1px solid #352b23;
+    border-left: 2px solid var(--accent);
+    font-size: 11.5px;
     color: var(--text);
-    animation: toastIn 1.9s ease forwards;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    animation: toastIn 2s ease forwards;
   }
 
-  .stat-toast.down { border-left-color: var(--danger); color: #f0b2a8; }
+  .stat-toast.down { border-left-color: var(--danger); color: #f0b5ab; }
   .stat-toast.up { border-left-color: var(--good); color: #cde2c8; }
 
   @keyframes toastIn {
     0% { opacity: 0; transform: translateX(12px); }
-    15% { opacity: 1; transform: translateX(0); }
+    14% { opacity: 1; transform: translateX(0); }
     80% { opacity: 1; transform: translateY(0); }
     100% { opacity: 0; transform: translateY(-10px); }
   }
 
-  /* 场景过渡黑幕 */
+  /* 电影感章节转场黑幕 */
   .fade-curtain {
     position: absolute;
     inset: 0;
-    background: #050404;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(224, 122, 63, 0.14), rgba(6, 5, 5, 0.98) 62%);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.45s ease;
-    z-index: 15;
+    transition: opacity 0.55s ease;
+    z-index: 18;
   }
 
   .fade-curtain.active {
@@ -267,17 +330,28 @@
     pointer-events: auto;
   }
 
+  .curtain-rule {
+    width: 110px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.7;
+  }
+
   .fade-curtain .curtain-ch {
     font-family: var(--font-title);
-    font-size: 22px;
-    letter-spacing: 0.25em;
-    color: var(--accent);
+    font-size: 24px;
+    letter-spacing: 0.32em;
+    color: var(--accent-warm);
+    text-shadow: 0 0 22px rgba(224, 122, 63, 0.45);
+    padding-left: 0.32em;
   }
 
   .fade-curtain .curtain-sub {
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0.14em;
+    font-family: var(--font-title);
+    font-size: 13px;
+    color: #b7a899;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
   }
 
   /* 下半区：对话 + 触屏手柄 */
@@ -286,35 +360,43 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 10px 12px 12px;
-    gap: 10px;
-    background: #0c0a09;
+    padding: 9px 11px 11px;
+    gap: 9px;
+    background: linear-gradient(180deg, #0c0a09 0%, #080706 100%);
     position: relative;
   }
 
-  /* 底部对话框（传说之下风 + 暗黑东方框线） */
+  /* 底部对话框 */
   .dialogue-box {
     position: relative;
-    min-height: 126px;
-    background: #100e0c;
-    border: 2px solid #473a2f;
-    box-shadow: 0 0 0 1px #050404 inset, 0 6px 20px rgba(0, 0, 0, 0.65);
-    padding: 10px 12px;
+    min-height: 124px;
+    background: linear-gradient(180deg, #14110f 0%, #0d0b0a 100%);
+    border: 1px solid #45382d;
+    box-shadow:
+      0 0 0 1px #050404 inset,
+      0 0 0 3px rgba(224, 122, 63, 0.05) inset,
+      0 8px 24px rgba(0, 0, 0, 0.72);
+    padding: 10px 11px;
     display: flex;
     gap: 11px;
     cursor: pointer;
-    transition: border-color 0.2s;
+    transition: border-color 0.22s, box-shadow 0.22s;
   }
 
   .dialogue-box.active {
-    border-color: var(--accent);
+    border-color: rgba(224, 122, 63, 0.85);
+    box-shadow:
+      0 0 0 1px #050404 inset,
+      0 0 18px rgba(224, 122, 63, 0.14),
+      0 8px 24px rgba(0, 0, 0, 0.78);
   }
 
   .avatar-frame {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     flex-shrink: 0;
-    border: 1px solid #4e3f33;
+    border: 1px solid #574537;
+    box-shadow: 0 0 14px rgba(224, 122, 63, 0.12);
     background: radial-gradient(circle at 50% 35%, #2b221b, #0e0c0a);
     position: relative;
     overflow: hidden;
@@ -326,7 +408,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    filter: sepia(0.22) contrast(1.06);
+    filter: sepia(0.2) contrast(1.06);
   }
 
   .avatar-fallback {
@@ -336,7 +418,7 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font-title);
-    font-size: 26px;
+    font-size: 25px;
     color: var(--accent);
     background: radial-gradient(circle at 50% 40%, #2b211a, #110e0c);
   }
@@ -347,7 +429,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
   }
 
   .dialogue-meta {
@@ -355,28 +437,28 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    border-bottom: 1px dashed #2e261f;
+    border-bottom: 1px solid rgba(224, 122, 63, 0.18);
     padding-bottom: 4px;
   }
 
   .speaker-name {
     font-family: var(--font-title);
     font-size: 14px;
-    color: var(--accent);
-    letter-spacing: 0.08em;
+    color: var(--accent-warm);
+    letter-spacing: 0.1em;
   }
 
   .dialogue-info {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     white-space: nowrap;
   }
 
   .dialogue-text {
-    font-size: 13px;
+    font-size: 12.8px;
     line-height: 1.65;
-    color: #e8ded1;
-    min-height: 48px;
+    color: #eae0d3;
+    min-height: 46px;
     word-break: break-word;
   }
 
@@ -384,13 +466,13 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
   }
 
   .continue-cue {
     color: var(--accent);
-    animation: blinkCue 1s steps(2, start) infinite;
+    animation: blinkCue 1.05s steps(2, start) infinite;
   }
 
   @keyframes blinkCue {
@@ -402,13 +484,13 @@
   .choice-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(8, 7, 6, 0.86);
-    backdrop-filter: blur(2px);
+    background: radial-gradient(circle at 50% 45%, rgba(28, 19, 13, 0.84), rgba(6, 5, 5, 0.94));
+    backdrop-filter: blur(2.5px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 20;
+    z-index: 22;
   }
 
   .choice-overlay.open {
@@ -417,11 +499,9 @@
 
   .choice-panel {
     width: 100%;
-    max-width: 390px;
-    background: #0d0b0a;
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 32px rgba(224, 122, 63, 0.22), 0 14px 40px rgba(0, 0, 0, 0.9);
-    padding: 16px 15px 14px;
+    max-width: 394px;
+    background: linear-gradient(180deg, #14110f 0%, #0b0908 100%);
+    padding: 18px 16px 15px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -431,39 +511,40 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #2e251e;
+    border-bottom: 1px solid rgba(224, 122, 63, 0.24);
     padding-bottom: 8px;
   }
 
   .choice-title {
     font-family: var(--font-title);
     font-size: 17px;
-    color: var(--accent);
-    letter-spacing: 0.1em;
+    color: var(--accent-warm);
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 12px rgba(224, 122, 63, 0.35);
   }
 
   .choice-hint {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
   }
 
   .choice-prompt {
     font-size: 12.5px;
-    line-height: 1.6;
+    line-height: 1.65;
     color: #d6cabd;
   }
 
   .choice-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
 
   .choice-item {
     width: 100%;
     text-align: left;
-    background: #151210;
-    border: 1px solid #382e26;
+    background: rgba(24, 20, 17, 0.88);
+    border: 1px solid #392f27;
     color: var(--text);
     padding: 11px 12px;
     cursor: pointer;
@@ -471,18 +552,19 @@
     align-items: flex-start;
     gap: 9px;
     font-family: var(--font-mono);
-    transition: border-color 0.12s, background 0.12s;
+    transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
   }
 
   .choice-item.selected,
   .choice-item:hover {
-    background: rgba(224, 122, 63, 0.12);
+    background: rgba(224, 122, 63, 0.13);
     border-color: var(--accent);
+    box-shadow: 0 0 16px rgba(224, 122, 63, 0.16);
   }
 
   .choice-cursor {
     width: 16px;
-    color: var(--accent);
+    color: var(--accent-warm);
     font-weight: 700;
     font-size: 14px;
     line-height: 1.4;
@@ -502,13 +584,13 @@
 
   .choice-main {
     font-size: 13.5px;
-    color: #f3e8db;
+    color: #f4e9dc;
     line-height: 1.45;
   }
 
   .choice-delta {
     font-size: 11.5px;
-    color: var(--accent);
+    color: var(--accent-warm);
     letter-spacing: 0.03em;
   }
 
@@ -516,12 +598,12 @@
   .inspect-modal {
     position: absolute;
     inset: 0;
-    background: rgba(6, 5, 5, 0.92);
+    background: radial-gradient(circle at 50% 42%, rgba(28, 19, 13, 0.88), rgba(5, 4, 4, 0.96));
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 25;
+    z-index: 26;
   }
 
   .inspect-modal.open {
@@ -530,21 +612,19 @@
 
   .inspect-card {
     width: 100%;
-    max-width: 390px;
-    background: #110e0c;
-    border: 1px solid var(--accent);
-    box-shadow: 0 0 36px rgba(224, 122, 63, 0.25);
-    padding: 14px;
+    max-width: 394px;
+    background: linear-gradient(180deg, #14110f 0%, #0b0908 100%);
+    padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
 
   .inspect-title {
     font-family: var(--font-title);
-    font-size: 17px;
-    color: var(--accent);
-    letter-spacing: 0.14em;
+    font-size: 18px;
+    color: var(--accent-warm);
+    letter-spacing: 0.18em;
     text-align: center;
   }
 
@@ -553,7 +633,7 @@
     width: 100%;
     aspect-ratio: 16 / 10;
     background: radial-gradient(circle at 50% 45%, #2d2119, #090807);
-    border: 1px solid #3c3027;
+    border: 1px solid #44362b;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -565,7 +645,15 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    filter: contrast(1.05) sepia(0.15);
+    filter: contrast(1.06) sepia(0.16);
+  }
+
+  .inspect-img-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(8, 6, 5, 0.68) 100%);
+    pointer-events: none;
   }
 
   .inspect-fallback {
@@ -577,13 +665,13 @@
     text-align: center;
     color: #bca995;
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .inspect-caption {
     font-size: 12.5px;
-    line-height: 1.65;
-    color: #dcd1c4;
+    line-height: 1.68;
+    color: #dfd4c7;
     border-left: 2px solid var(--accent);
     padding-left: 10px;
   }
@@ -591,15 +679,16 @@
   .primary-btn {
     width: 100%;
     padding: 10px 14px;
-    background: linear-gradient(180deg, #e07a3f 0%, #b85c28 100%);
+    background: linear-gradient(180deg, #e58348 0%, #b75a26 100%);
     color: #0d0a08;
-    border: none;
+    border: 1px solid rgba(255, 212, 175, 0.35);
     font-family: var(--font-title);
     font-weight: 700;
     font-size: 15px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     cursor: pointer;
-    border-radius: 3px;
+    border-radius: 2px;
+    box-shadow: 0 0 22px rgba(224, 122, 63, 0.24);
     transition: filter 0.15s, transform 0.1s;
   }
 
@@ -609,20 +698,20 @@
   .secondary-btn {
     width: 100%;
     padding: 10px 14px;
-    background: #171411;
+    background: #161310;
     color: var(--text);
-    border: 1px solid #44372d;
+    border: 1px solid #483b30;
     font-family: var(--font-title);
     font-size: 14px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     cursor: pointer;
-    border-radius: 3px;
+    border-radius: 2px;
     transition: border-color 0.15s, color 0.15s;
   }
 
   .secondary-btn:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-warm);
   }
 
   /* 虚拟控制区 */
@@ -630,23 +719,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 4px 6px 2px;
+    gap: 10px;
+    padding: 2px 4px 0;
   }
 
   .dpad {
     display: grid;
     grid-template-columns: repeat(3, 44px);
-    grid-template-rows: repeat(3, 38px);
+    grid-template-rows: repeat(3, 37px);
     gap: 4px;
   }
 
   .dpad-btn {
-    background: #171411;
-    border: 1px solid #3a3028;
-    color: #cbbca9;
-    font-size: 15px;
-    border-radius: 4px;
+    background: linear-gradient(180deg, #1b1714 0%, #120f0d 100%);
+    border: 1px solid #3c3128;
+    color: #cdbeab;
+    font-size: 14px;
+    border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -657,69 +746,71 @@
 
   .dpad-btn.active,
   .dpad-btn:active {
-    background: rgba(224, 122, 63, 0.25);
+    background: rgba(224, 122, 63, 0.28);
     border-color: var(--accent);
     color: #fff;
   }
 
   .dpad-center {
-    background: #100e0c;
-    border: 1px solid #231d18;
-    border-radius: 4px;
+    background: #0f0d0b;
+    border: 1px solid #241e19;
+    border-radius: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
-    color: #5d5146;
+    font-family: var(--font-title);
+    font-size: 11px;
+    color: #635549;
   }
 
   .controls-right {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 8px;
+    gap: 7px;
   }
 
   .action-btn {
-    width: 96px;
-    height: 62px;
-    background: radial-gradient(circle at 35% 30%, rgba(224, 122, 63, 0.28), #1a1512);
-    border: 2px solid var(--accent);
-    color: #f6e7d6;
+    width: 98px;
+    height: 60px;
+    background: radial-gradient(circle at 35% 30%, rgba(224, 122, 63, 0.3), #181310);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7) inset, 0 0 20px rgba(224, 122, 63, 0.18);
+    color: #f8ead9;
     font-family: var(--font-title);
     font-size: 16px;
-    letter-spacing: 0.12em;
-    border-radius: 6px;
+    letter-spacing: 0.16em;
+    border-radius: 4px;
     cursor: pointer;
     touch-action: none;
-    box-shadow: 0 0 18px rgba(224, 122, 63, 0.16);
     transition: transform 0.08s, background 0.12s;
   }
 
   .action-btn:active {
     transform: scale(0.96);
-    background: rgba(224, 122, 63, 0.36);
+    background: rgba(224, 122, 63, 0.38);
   }
 
   .key-legend {
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--muted);
     text-align: right;
     line-height: 1.45;
   }
 
-  /* 封面页 & 结局页 */
+  /* 封面页 & 结局页（电影感） */
   .screen-overlay {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(circle at 50% 28%, rgba(224, 122, 63, 0.14), transparent 56%),
-      linear-gradient(180deg, #0e0c0a 0%, #090807 100%);
+      radial-gradient(circle at 50% 22%, rgba(224, 122, 63, 0.18), transparent 54%),
+      radial-gradient(circle at 50% 90%, rgba(65, 42, 26, 0.25), transparent 58%),
+      linear-gradient(180deg, #0f0d0b 0%, #080706 100%);
     z-index: 30;
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    padding: 26px 22px 22px;
+    padding: 22px 20px 20px;
     overflow-y: auto;
   }
 
@@ -732,23 +823,29 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 14px;
-    margin-top: 12px;
+    gap: 12px;
+    margin-top: 6px;
   }
 
   .title-seal {
-    width: 54px;
-    height: 54px;
-    border: 1px solid var(--accent);
+    width: 50px;
+    height: 50px;
+    border: 1px solid rgba(224, 122, 63, 0.85);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-title);
-    font-size: 24px;
-    color: var(--accent);
-    box-shadow: 0 0 24px rgba(224, 122, 63, 0.25);
+    font-size: 22px;
+    color: var(--accent-warm);
+    box-shadow: 0 0 26px rgba(224, 122, 63, 0.28), inset 0 0 12px rgba(224, 122, 63, 0.16);
     transform: rotate(45deg);
-    margin-bottom: 6px;
+    margin: 4px 0 6px;
+    animation: sealGlow 3.6s ease-in-out infinite;
+  }
+
+  @keyframes sealGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(224, 122, 63, 0.24), inset 0 0 10px rgba(224, 122, 63, 0.14); }
+    50% { box-shadow: 0 0 32px rgba(224, 122, 63, 0.44), inset 0 0 16px rgba(224, 122, 63, 0.24); }
   }
 
   .title-seal span {
@@ -758,15 +855,16 @@
   .game-title {
     margin: 0;
     font-family: var(--font-title);
-    font-size: 32px;
+    font-size: clamp(26px, 7vw, 33px);
     letter-spacing: 0.22em;
-    color: #f3e7d8;
-    text-shadow: 0 2px 24px rgba(224, 122, 63, 0.35);
+    padding-left: 0.22em;
+    color: #f4e8d9;
+    text-shadow: 0 2px 26px rgba(224, 122, 63, 0.4);
   }
 
   .game-subtitle {
-    font-size: 12px;
-    letter-spacing: 0.26em;
+    font-size: 11px;
+    letter-spacing: 0.28em;
     color: var(--accent);
     text-transform: uppercase;
   }
@@ -774,32 +872,35 @@
   .title-frame {
     width: 100%;
     aspect-ratio: 16 / 9;
-    border: 1px solid #3a2f26;
-    background: radial-gradient(circle at 50% 45%, #241b15, #0a0908);
+    border: 1px solid #45372c;
+    background: radial-gradient(circle at 50% 45%, #2a1f17, #0a0908);
     overflow: hidden;
     position: relative;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
   }
 
   .title-frame img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.82;
-    filter: contrast(1.06) saturate(0.75);
+    opacity: 0.85;
+    filter: contrast(1.08) saturate(0.76);
   }
 
   .title-frame::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(10, 9, 8, 0.85) 100%);
+    background:
+      radial-gradient(circle at 50% 48%, transparent 35%, rgba(9, 8, 7, 0.86) 100%),
+      linear-gradient(180deg, rgba(224, 122, 63, 0.08), transparent 45%, rgba(9, 8, 7, 0.55));
     pointer-events: none;
   }
 
   .title-desc {
     font-size: 12.5px;
-    line-height: 1.8;
-    color: #bfb2a3;
+    line-height: 1.85;
+    color: #c5b8a9;
     text-align: left;
     border-left: 2px solid var(--accent);
     padding-left: 12px;
@@ -810,11 +911,11 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 14px;
   }
 
   .title-tips {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     text-align: center;
     line-height: 1.6;
@@ -824,12 +925,12 @@
   .ending-card {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 13px;
   }
 
   .ending-tag {
-    font-size: 11px;
-    letter-spacing: 0.24em;
+    font-size: 10.5px;
+    letter-spacing: 0.28em;
     color: var(--muted);
     text-align: center;
   }
@@ -837,31 +938,33 @@
   .ending-name {
     margin: 0;
     font-family: var(--font-title);
-    font-size: 30px;
-    letter-spacing: 0.22em;
-    color: var(--accent);
+    font-size: clamp(26px, 7vw, 31px);
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    color: var(--accent-warm);
     text-align: center;
-    text-shadow: 0 0 20px rgba(224, 122, 63, 0.32);
+    text-shadow: 0 0 24px rgba(224, 122, 63, 0.42);
   }
 
   .ending-sub {
     font-family: var(--font-title);
-    font-size: 14px;
-    color: #d7cabd;
+    font-size: 13.5px;
+    color: #d9ccbe;
     text-align: center;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
   }
 
   .ending-art {
     width: 100%;
     aspect-ratio: 16 / 10;
-    border: 1px solid #44362b;
-    background: radial-gradient(circle at 50% 45%, #2a2018, #090807);
+    border: 1px solid #4c3d31;
+    background: radial-gradient(circle at 50% 45%, #2b2018, #090807);
     overflow: hidden;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
   }
 
   .ending-art img {
@@ -869,23 +972,31 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    filter: saturate(0.85) contrast(1.06);
+    filter: saturate(0.84) contrast(1.07);
+  }
+
+  .ending-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(8, 7, 6, 0.72) 100%);
+    pointer-events: none;
   }
 
   .ending-art-fallback {
     display: none;
     font-family: var(--font-title);
-    font-size: 22px;
+    font-size: 21px;
     letter-spacing: 0.28em;
-    color: rgba(224, 122, 63, 0.6);
+    color: rgba(224, 122, 63, 0.62);
   }
 
   .ending-body {
-    font-size: 13px;
+    font-size: 12.8px;
     line-height: 1.85;
-    color: #dfd4c6;
-    background: rgba(255, 240, 224, 0.025);
-    border: 1px solid #2b231d;
+    color: #e2d8ca;
+    background: rgba(255, 238, 220, 0.025);
+    border: 1px solid #2f261f;
     padding: 13px 14px;
   }
 
@@ -897,14 +1008,14 @@
 
   .ending-stat-box {
     background: #14110f;
-    border: 1px solid #302720;
+    border: 1px solid #342a22;
     padding: 8px;
     text-align: center;
   }
 
   .ending-stat-box .k {
     display: block;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     margin-bottom: 4px;
   }
@@ -912,27 +1023,40 @@
   .ending-stat-box .v {
     font-size: 17px;
     font-weight: 700;
-    color: var(--accent);
+    color: var(--accent-warm);
   }
 
   .ending-btns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
-  @media (max-width: 420px) {
+  /* 手机竖屏精细自适应 */
+  @media (max-width: 440px) {
     body { padding: 0; }
     .app-shell {
+      max-width: 100%;
       min-height: 100dvh;
       border-radius: 0;
-      border-left: none;
-      border-right: none;
+      border: none;
+    }
+    .dialogue-box {
+      min-height: 116px;
+      padding: 9px 10px;
+    }
+    .avatar-frame {
+      width: 58px;
+      height: 58px;
     }
     .dpad {
       grid-template-columns: repeat(3, 42px);
-      grid-template-rows: repeat(3, 36px);
+      grid-template-rows: repeat(3, 35px);
+    }
+    .action-btn {
+      width: 90px;
+      height: 56px;
     }
   }
 </style>
@@ -963,8 +1087,10 @@
     </button>
     <div class="toast-stack" id="toastStack"></div>
     <div class="fade-curtain" id="fadeCurtain">
+      <div class="curtain-rule"></div>
       <div class="curtain-ch" id="curtainCh">第一章</div>
       <div class="curtain-sub" id="curtainSub">皮匠铺夜</div>
+      <div class="curtain-rule"></div>
     </div>
   </main>
 
@@ -980,7 +1106,7 @@
           <span class="speaker-name" id="speakerName">皮匠</span>
           <span class="dialogue-info" id="dialogueMeta">第一章 · 皮匠铺夜 · 1/1</span>
         </div>
-        <div class="dialogue-text" id="dialogueText">油灯将熄未熄，四壁尽是陈年皮料与潮木的气味。走近室内器物，按 Z 或点击互动。</div>
+        <div class="dialogue-text" id="dialogueText">油灯将熄未熄，墙上挂着半干的鞣皮。走近室内器物，按 Z 或点击互动。</div>
         <div class="dialogue-footer">
           <span id="dialogueHint">WASD / 方向键移动</span>
           <span class="continue-cue" id="continueCue">▼ 点击 / Z / 空格</span>
@@ -1009,7 +1135,7 @@
 
   <!-- 传说之下式选择面板 -->
   <div class="choice-overlay" id="choiceOverlay">
-    <div class="choice-panel">
+    <div class="choice-panel ornate-box">
       <div class="choice-header">
         <span class="choice-title" id="choiceTitle">抉择</span>
         <span class="choice-hint">1 / 2 或 ↑↓ + Z</span>
@@ -1021,7 +1147,7 @@
 
   <!-- 盒中人皮特写弹窗 -->
   <div class="inspect-modal" id="inspectModal">
-    <div class="inspect-card">
+    <div class="inspect-card ornate-box">
       <div class="inspect-title" id="inspectTitle">盒中人皮</div>
       <div class="inspect-img-wrap">
         <img id="inspectImg" src="img_sc-06.jpg" alt="盒中人皮" />
@@ -1043,8 +1169,8 @@
       <div class="title-seal"><span>归</span></div>
       <h1 class="game-title">归骨录·皮匠铺</h1>
       <div class="game-subtitle">GUI GU LU · THE TANNERY</div>
-      <div class="title-frame">
-        <img src="img_hero-p.jpg" alt="皮匠铺夜" onerror="this.style.display='none'" />
+      <div class="title-frame ornate-box">
+        <img src="img_hero-p.jpg" alt="皮匠铺夜" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img_sc-01.jpg';}else{this.style.display='none';}" />
       </div>
       <p class="title-desc">
         雨夜油灯摇曳，无骨城的皮匠铺迎来一位无面来客。<br />
@@ -1054,7 +1180,7 @@
     <div class="title-footer">
       <button class="primary-btn" id="btnStartGame" type="button">推门入夜 · 开始探索</button>
       <div class="title-tips">
-        支持键盘 WASD / 方向键 + Z / 空格 / 1·2 键，亦支持手机触屏虚拟按键
+        键盘 WASD / 方向键 + Z / 空格 / 1·2 键 · 手机竖屏触控自适应
       </div>
     </div>
   </div>
@@ -1065,7 +1191,7 @@
       <div class="ending-tag" id="endingTag">终局 · ENDING</div>
       <h2 class="ending-name" id="endingName">骨归骨</h2>
       <div class="ending-sub" id="endingSub">皮相可褪，真骨不移</div>
-      <div class="ending-art">
+      <div class="ending-art ornate-box">
         <img id="endingImg" src="img_sc-17.jpg" alt="结局插图" />
         <div class="ending-art-fallback" id="endingArtFallback">归骨录 · 终章</div>
       </div>
@@ -1088,51 +1214,49 @@
   'use strict';
 
   /* =====================================================================
-   * 顶部互动点配置数组（方便直接调整坐标与触发半径）
-   * 字段: id, ch(章节 1/2/3), x, y, r(触发半径), label(显示名), action(行为键)
-   * 画布逻辑尺寸: 420 x 360
+   * 顶部互动点配置数组（方便直接调整位置、半径与物件贴合光圈尺寸）
+   * 字段: id, ch, x, y, r, rx(光圈横半径), ry(光圈纵半径), label, action
    * ===================================================================== */
   const INTERACTABLES = [
-    // 第一章：皮匠铺夜
-    { id: 'box',       ch: 1, x: 108, y: 162, r: 46, label: '黑漆木盒',   action: 'ch1_box' },
-    { id: 'ledger',    ch: 1, x: 308, y: 158, r: 46, label: '陈年账册',   action: 'ch1_ledger' },
-    { id: 'guest',     ch: 1, x: 210, y: 306, r: 50, label: '门外的客人', action: 'ch1_guest' },
+    // 第一章：皮匠铺夜（墙角木盒、工作台账册、门外的客人）
+    { id: 'box',       ch: 1, x: 74,  y: 132, r: 48, rx: 22, ry: 13, label: '墙角木盒',   action: 'ch1_box' },
+    { id: 'ledger',    ch: 1, x: 256, y: 158, r: 52, rx: 34, ry: 16, label: '工作台账册', action: 'ch1_ledger' },
+    { id: 'guest',     ch: 1, x: 210, y: 316, r: 52, rx: 36, ry: 13, label: '门外的客人', action: 'ch1_guest' },
 
-    // 第二章：傀儡戏棚
-    { id: 'zhaoniang', ch: 2, x: 210, y: 150, r: 52, label: '昭娘',       action: 'ch2_zhaoniang' },
-    { id: 'puppet',    ch: 2, x: 96,  y: 224, r: 46, label: '断臂木偶',   action: 'ch2_puppet' },
-    { id: 'lamp',      ch: 2, x: 326, y: 218, r: 46, label: '煤油灯',     action: 'ch2_lamp' },
+    // 第二章：傀儡戏棚（蒙白纱的昭娘、提线木偶、烧纸火盆/煤油灯）
+    { id: 'zhaoniang', ch: 2, x: 210, y: 168, r: 54, rx: 26, ry: 14, label: '昭娘',       action: 'ch2_zhaoniang' },
+    { id: 'puppet',    ch: 2, x: 96,  y: 156, r: 52, rx: 28, ry: 14, label: '提线木偶',   action: 'ch2_puppet' },
+    { id: 'lamp',      ch: 2, x: 326, y: 214, r: 50, rx: 24, ry: 14, label: '煤油灯与纸盆', action: 'ch2_lamp' },
 
-    // 第三章：门外黑影
-    { id: 'door',      ch: 3, x: 210, y: 122, r: 54, label: '纸门·黑影',  action: 'ch3_door' },
-    { id: 'candle',    ch: 3, x: 102, y: 226, r: 46, label: '青铜烛台',   action: 'ch3_candle' },
-    { id: 'booklet',   ch: 3, x: 318, y: 226, r: 46, label: '缝骨旧册',   action: 'ch3_booklet' }
+    // 第三章：门外黑影（纸门黑影、青铜烛台、缝骨旧册）
+    { id: 'door',      ch: 3, x: 210, y: 120, r: 56, rx: 48, ry: 15, label: '纸门·黑影',  action: 'ch3_door' },
+    { id: 'candle',    ch: 3, x: 100, y: 222, r: 48, rx: 22, ry: 13, label: '青铜烛台',   action: 'ch3_candle' },
+    { id: 'booklet',   ch: 3, x: 320, y: 222, r: 48, rx: 26, ry: 14, label: '缝骨旧册',   action: 'ch3_booklet' }
   ];
 
   /* =====================================================================
-   * 房间边界与家具碰撞配置（x, y, w, h）
+   * 房间边界与家具碰撞
    * ===================================================================== */
-  const ROOM_BOUNDS = { left: 32, right: 388, top: 88, bottom: 332 };
+  const ROOM_BOUNDS = { left: 32, right: 388, top: 96, bottom: 332 };
 
   const COLLIDERS = {
     1: [
-      { x: 64,  y: 112, w: 88, h: 42, name: '裁皮案台' },
-      { x: 264, y: 112, w: 88, h: 42, name: '账柜书案' }
+      { x: 48,  y: 106, w: 50,  h: 34, name: '墙角木盒' },
+      { x: 196, y: 118, w: 122, h: 46, name: '裁皮工作台' }
     ],
     2: [
-      { x: 162, y: 92,  w: 96, h: 44, name: '戏台供桌' },
-      { x: 58,  y: 196, w: 58, h: 42, name: '木偶架' },
-      { x: 304, y: 192, w: 52, h: 40, name: '灯座木墩' }
+      { x: 184, y: 138, w: 52, h: 36, name: '昭娘木凳' },
+      { x: 304, y: 194, w: 46, h: 34, name: '火盆与灯墩' }
     ],
     3: [
-      { x: 154, y: 82,  w: 112, h: 28, name: '纸门门槛' },
-      { x: 72,  y: 198, w: 46,  h: 40, name: '烛台石墩' },
-      { x: 296, y: 198, w: 54,  h: 40, name: '旧案几' }
+      { x: 148, y: 84,  w: 124, h: 28, name: '纸门门槛' },
+      { x: 78,  y: 200, w: 44,  h: 34, name: '烛台石墩' },
+      { x: 294, y: 200, w: 52,  h: 34, name: '旧案几' }
     ]
   };
 
   /* =====================================================================
-   * 章节与结局数据配置
+   * 章节与结局数据
    * ===================================================================== */
   const CHAPTERS = {
     1: {
@@ -1140,15 +1264,16 @@
       title: '第一章 · 皮匠铺夜',
       short: '皮匠铺夜',
       bg: 'img_hero-p.jpg',
-      spawn: { x: 210, y: 226, dir: 'up' },
+      bgFallback: 'img_sc-01.jpg',
+      spawn: { x: 210, y: 244, dir: 'up' },
       lights: [
-        { x: 112, y: 140, r: 135, color: 'rgba(224,122,63,0.34)' },
-        { x: 312, y: 140, r: 120, color: 'rgba(214,138,76,0.26)' },
-        { x: 210, y: 310, r: 110, color: 'rgba(130,150,170,0.16)' }
+        { x: 296, y: 128, r: 155, color: 'rgba(236, 134, 68, 0.42)' },
+        { x: 74,  y: 126, r: 85,  color: 'rgba(216, 126, 66, 0.20)' },
+        { x: 210, y: 328, r: 105, color: 'rgba(116, 148, 178, 0.16)' }
       ],
       intro: [
-        { speaker: '旁白', text: '子夜雨歇，皮匠铺里只剩一盏油灯滋滋作响。墙上晾着半干的鞣皮，空气里浮着松烟与陈血的苦气。' },
-        { speaker: '皮匠', text: '门外似乎有人叩了三声。出门前，不妨先看看案上的木盒与账册。' }
+        { speaker: '旁白', text: '子夜雨歇，皮匠铺里只剩工作台上一盏油灯滋滋作响。墙上晾着半干的鞣皮，墙角缩着一只黑漆木盒。' },
+        { speaker: '皮匠', text: '门外似乎有人叩了三声。出门前，不妨先看看墙角木盒与案上账册。' }
       ]
     },
     2: {
@@ -1156,15 +1281,16 @@
       title: '第二章 · 傀儡戏棚',
       short: '傀儡戏棚',
       bg: 'img_sc-07.jpg',
-      spawn: { x: 210, y: 286, dir: 'up' },
+      bgFallback: 'img_sc-08.jpg',
+      spawn: { x: 210, y: 292, dir: 'up' },
       lights: [
-        { x: 210, y: 138, r: 155, color: 'rgba(224,122,63,0.36)' },
-        { x: 326, y: 215, r: 130, color: 'rgba(245,168,92,0.32)' },
-        { x: 96,  y: 220, r: 95,  color: 'rgba(170,130,100,0.18)' }
+        { x: 326, y: 206, r: 155, color: 'rgba(244, 136, 62, 0.44)' },
+        { x: 210, y: 156, r: 130, color: 'rgba(218, 146, 94, 0.24)' },
+        { x: 96,  y: 138, r: 100, color: 'rgba(155, 124, 98, 0.16)' }
       ],
       intro: [
-        { speaker: '旁白', text: '循着来客留下的铜铃声，你穿过湿冷长巷，踏入荒废已久的傀儡戏棚。' },
-        { speaker: '昭娘', text: '稀客呀……皮匠夜行，不是来买命，便是来寻自己丢了的骨头。' }
+        { speaker: '旁白', text: '循着铜铃声踏入荒废的傀儡戏棚。梁上悬着一排轻轻晃动的提线木偶，火盆里纸灰翻卷。' },
+        { speaker: '昭娘', text: '稀客呀……蒙着白纱也能听出你的脚步。皮匠夜行，是来买命，还是来寻自己丢了的骨头？' }
       ]
     },
     3: {
@@ -1172,14 +1298,15 @@
       title: '第三章 · 门外黑影',
       short: '门外黑影',
       bg: 'img_sc-12.jpg',
-      spawn: { x: 210, y: 284, dir: 'up' },
+      bgFallback: 'img_sc-13.jpg',
+      spawn: { x: 210, y: 288, dir: 'up' },
       lights: [
-        { x: 102, y: 222, r: 140, color: 'rgba(232,126,64,0.38)' },
-        { x: 210, y: 112, r: 150, color: 'rgba(148,162,184,0.22)' },
-        { x: 318, y: 222, r: 110, color: 'rgba(210,125,70,0.22)' }
+        { x: 100, y: 214, r: 145, color: 'rgba(238, 128, 62, 0.44)' },
+        { x: 210, y: 98,  r: 175, color: 'rgba(98, 146, 198, 0.30)' },
+        { x: 320, y: 218, r: 95,  color: 'rgba(214, 128, 72, 0.18)' }
       ],
       intro: [
-        { speaker: '旁白', text: '回到旧宅后堂，惨白纸门外立着一道修长黑影，纹丝不动，仿佛早已在此候了十年。' },
+        { speaker: '旁白', text: '回到旧宅后堂，纸门在寒风里微微发颤。门缝渗入冷蓝幽光，一道巨大黑影正静静贴在门纸之外。' },
         { speaker: '皮匠', text: '青铜烛台火苗将尽。翻完案上旧册，便该去面对纸门外的东西了。' }
       ]
     }
@@ -1191,7 +1318,7 @@
       name: '忘川缝',
       sub: '针线未断，故人同渡',
       img: 'img_sc-18.jpg',
-      body: '你以骨针替昭娘缝合了残破木偶，也缝住了戏棚里散落多年的执念。纸门推开时，门外黑影并未扑来，只在她袖口微光中化作一缕青烟。黎明前，两盏油灯并排挂在皮匠铺檐下——无骨城依旧寒冷，但从今夜起，有人替你守灯，也有人陪你缝补人间残缺。'
+      body: '你以骨针替昭娘缝合了残破木偶，也缝住了戏棚里散落多年的执念。纸门推开时，门外黑影并未扑来，只在她白纱与红丝微光中化作一缕青烟。黎明前，两盏油灯并排挂在皮匠铺檐下——无骨城依旧寒冷，但从今夜起，有人替你守灯，也有人陪你缝补人间残缺。'
     },
     skin: {
       id: 'skin',
@@ -1217,7 +1344,7 @@
   };
 
   /* =====================================================================
-   * 简易 Web Audio 合成音效（零外部依赖）
+   * 简易 Web Audio 合成音效
    * ===================================================================== */
   const SFX = {
     enabled: true,
@@ -1231,7 +1358,7 @@
         this.ctx.resume().catch(() => {});
       }
     },
-    tone(freq, dur = 0.05, type = 'triangle', vol = 0.04) {
+    tone(freq, dur = 0.05, type = 'triangle', vol = 0.038) {
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
@@ -1247,24 +1374,25 @@
       osc.start(now);
       osc.stop(now + dur);
     },
-    blip() { this.tone(290 + Math.random() * 55, 0.032, 'square', 0.02); },
-    move() { this.tone(360, 0.045, 'triangle', 0.035); },
+    blip() { this.tone(285 + Math.random() * 55, 0.03, 'square', 0.018); },
+    move() { this.tone(360, 0.045, 'triangle', 0.032); },
     confirm() {
-      this.tone(440, 0.06, 'triangle', 0.045);
-      setTimeout(() => this.tone(580, 0.08, 'triangle', 0.04), 55);
+      this.tone(430, 0.055, 'triangle', 0.042);
+      setTimeout(() => this.tone(575, 0.08, 'triangle', 0.036), 55);
     },
-    step() { this.tone(115 + Math.random() * 25, 0.03, 'sine', 0.02); }
+    step() { this.tone(110 + Math.random() * 24, 0.03, 'sine', 0.018); }
   };
 
   /* =====================================================================
    * 游戏核心状态
    * ===================================================================== */
   const state = {
-    mode: 'title', // title | explore | dialogue | choice | inspect | transition | ending
+    mode: 'title',
     chapter: 1,
     memory: 3,
     clues: 0,
     affection: 0,
+    visited: {}, // 记录已互动过的互动点 id，互动后提示光圈变暗
     flags: {
       boxOpened: false,
       ledgerRead: false,
@@ -1276,7 +1404,7 @@
     },
     player: {
       x: 210,
-      y: 226,
+      y: 244,
       dir: 'up',
       moving: false,
       walkTimer: 0,
@@ -1347,74 +1475,83 @@
   const endAffection = document.getElementById('endAffection');
 
   /* =====================================================================
-   * 图片资源加载（支持无图时无缝回退至 Canvas 2D 细节纹理）
+   * 外部资源加载：场景图 + 主角四方向与左右行走帧精灵
    * ===================================================================== */
+  function loadImageAsset(src, fallbackSrc = null) {
+    const img = new Image();
+    img._ok = false;
+    img.onload = () => { img._ok = true; };
+    img.onerror = () => {
+      if (fallbackSrc && !img._triedFallback) {
+        img._triedFallback = true;
+        img.src = fallbackSrc;
+      } else {
+        img._ok = false;
+      }
+    };
+    img.src = src;
+    return img;
+  }
+
   const bgImages = {};
   Object.values(CHAPTERS).forEach(ch => {
-    const img = new Image();
-    img.src = ch.bg;
-    img._ok = false;
-    img.onload = () => { img._ok = true; };
-    img.onerror = () => { img._ok = false; };
-    bgImages[ch.num] = img;
+    bgImages[ch.num] = loadImageAsset(ch.bg, ch.bgFallback);
   });
 
-  const playerImgs = {};
-  ['down', 'up', 'left', 'right'].forEach(d => {
-    const img = new Image();
-    img.src = 'img_player_' + d + '.png';
-    img._ok = false;
-    img.onload = () => { img._ok = true; };
-    img.onerror = () => { img._ok = false; };
-    playerImgs[d] = img;
-  });
-  const playerWalk = {};
-  ['left', 'right'].forEach(d => {
-    playerWalk[d] = [0, 1].map(i => {
-      const img = new Image();
-      img.src = 'img_player_' + d + '_' + i + '.png';
-      img._ok = false;
-      img.onload = () => { img._ok = true; };
-      img.onerror = () => { img._ok = false; };
-      return img;
-    });
-  });
+  const playerSprites = {
+    down:    loadImageAsset('img_player_down.png'),
+    up:      loadImageAsset('img_player_up.png'),
+    left:    loadImageAsset('img_player_left.png'),
+    right:   loadImageAsset('img_player_right.png'),
+    left_0:  loadImageAsset('img_player_left_0.png'),
+    left_1:  loadImageAsset('img_player_left_1.png'),
+    right_0: loadImageAsset('img_player_right_0.png'),
+    right_1: loadImageAsset('img_player_right_1.png')
+  };
 
   avatarImg.onerror = () => {
     avatarImg.style.display = 'none';
     avatarFallback.style.display = 'flex';
   };
-
   inspectImg.onerror = () => {
     inspectImg.style.display = 'none';
     inspectFallback.style.display = 'flex';
   };
-
   endingImg.onerror = () => {
     endingImg.style.display = 'none';
     endingArtFallback.style.display = 'block';
   };
 
   /* =====================================================================
-   * 粒子与雾气系统（浮尘 + 暖雾）
+   * 粒子、火星与雾气系统
    * ===================================================================== */
-  const dustParticles = Array.from({ length: 34 }, () => ({
+  const dustParticles = Array.from({ length: 38 }, () => ({
     x: Math.random() * 420,
     y: Math.random() * 360,
     r: 0.7 + Math.random() * 1.5,
-    vx: (Math.random() - 0.5) * 8,
-    vy: -4 - Math.random() * 9,
-    alpha: 0.18 + Math.random() * 0.45,
+    vx: (Math.random() - 0.5) * 9,
+    vy: -4 - Math.random() * 10,
+    alpha: 0.16 + Math.random() * 0.45,
     phase: Math.random() * Math.PI * 2
   }));
 
-  const fogWisps = Array.from({ length: 6 }, (_, i) => ({
-    x: (i / 6) * 480 - 30,
-    y: 95 + (i % 3) * 85,
-    rx: 95 + (i % 3) * 35,
-    ry: 34 + (i % 2) * 16,
-    speed: 6 + (i % 3) * 3.5,
-    alpha: 0.055 + (i % 2) * 0.025
+  const emberParticles = Array.from({ length: 18 }, () => ({
+    x: 326 + (Math.random() - 0.5) * 20,
+    y: 208 + (Math.random() - 0.5) * 8,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -16 - Math.random() * 24,
+    life: Math.random(),
+    maxLife: 1.1 + Math.random() * 1.2,
+    size: 1 + Math.random() * 1.6
+  }));
+
+  const fogWisps = Array.from({ length: 7 }, (_, i) => ({
+    x: (i / 7) * 500 - 40,
+    y: 92 + (i % 4) * 68,
+    rx: 95 + (i % 3) * 38,
+    ry: 30 + (i % 2) * 16,
+    speed: 6.5 + (i % 3) * 3.8,
+    alpha: 0.05 + (i % 2) * 0.028
   }));
 
   /* =====================================================================
@@ -1440,7 +1577,7 @@
     el.className = `stat-toast ${type}`;
     el.textContent = text;
     toastStack.appendChild(el);
-    setTimeout(() => el.remove(), 1950);
+    setTimeout(() => el.remove(), 2020);
   }
 
   function applyStats({ memory = 0, clues = 0, affection = 0 }) {
@@ -1463,7 +1600,7 @@
   }
 
   /* =====================================================================
-   * 对话系统（打字机 + 页码 1/4）
+   * 对话系统
    * ===================================================================== */
   function startDialogue(lines, onComplete = null) {
     state.mode = 'dialogue';
@@ -1521,7 +1658,7 @@
   }
 
   /* =====================================================================
-   * 传说之下式选择面板（❯ 光标 + 1/2 键 + 点击）
+   * 传说之下式选择面板
    * ===================================================================== */
   function openChoice(title, prompt, options) {
     state.mode = 'choice';
@@ -1631,16 +1768,11 @@
       apply();
       setTimeout(() => {
         fadeCurtain.classList.remove('active');
-      }, 360);
-    }, 520);
+      }, 420);
+    }, 560);
   }
 
   function evaluateEndingKey() {
-    // 严格按顺序判定：
-    // 1. 昭娘好感 >= 2 -> 忘川缝
-    // 2. 记忆 <= 1 -> 皮相皆伪
-    // 3. 线索 >= 2 && 记忆 >= 2 -> 骨归骨
-    // 4. 其余 -> 活人的容器
     if (state.affection >= 2) return 'seam';
     if (state.memory <= 1) return 'skin';
     if (state.clues >= 2 && state.memory >= 2) return 'bone';
@@ -1672,6 +1804,7 @@
     state.memory = 3;
     state.clues = 0;
     state.affection = 0;
+    state.visited = {};
     state.flags = {
       boxOpened: false,
       ledgerRead: false,
@@ -1681,7 +1814,6 @@
       candleSeen: false,
       bookletRead: false
     };
-    if (typeof INTERACTABLES !== 'undefined') INTERACTABLES.forEach(i => { i.used = false; });
     updateHUD();
   }
 
@@ -1689,20 +1821,20 @@
    * 三章全部互动事件脚本
    * ===================================================================== */
   const ACTIONS = {
-    // 第一章：木盒（打开：记忆-1 线索+1，弹出 img_sc-06.jpg 再继续对话；含第一章选择面板）
     ch1_box() {
+      state.visited.box = true;
       if (state.flags.boxOpened) {
         startDialogue([
-          { speaker: '皮匠', text: '黑漆木盒已经启封，盒中那张人皮仍在冷灰上泛着幽光。要再看一眼吗？' }
+          { speaker: '皮匠', text: '墙角的黑漆木盒已经启封，盒中那张人皮仍在冷灰上泛着幽光。要再看一眼吗？' }
         ], () => openSkinModal());
         return;
       }
 
       startDialogue([
-        { speaker: '旁白', text: '裁皮案上摆着一只未署名的黑漆木盒，铜扣早已生锈，盒缝渗出淡淡铁锈与檀香。' },
+        { speaker: '旁白', text: '墙角阴影里放着一只未署名的黑漆木盒，铜扣生锈，盒缝渗出铁锈与冷檀的气息。' },
         { speaker: '皮匠', text: '这盒子的气息让我太阳穴隐隐发痛……若揭开盖子，恐怕会勾起不该记起的事。' }
       ], () => {
-        openChoice('第一章抉择 · 黑漆木盒', '案上木盒微颤，仿佛里面正贴着一道呼吸。', [
+        openChoice('第一章抉择 · 墙角木盒', '木盒微颤，仿佛里面正贴着一道极浅的呼吸。', [
           {
             text: '掀开木盒，细看其中人皮',
             delta: '记忆 -1 · 线索 +1（触发盒中人皮图）',
@@ -1711,7 +1843,7 @@
               applyStats({ memory: -1, clues: 1 });
               openSkinModal(() => {
                 startDialogue([
-                  { speaker: '皮匠', text: '……竟然是一张完整的人皮。可我脑子里却像被针剜走了一块，偏偏想不起何时缝过它。' },
+                  { speaker: '皮匠', text: '……竟然是一张完整的人皮。可我脑子里像被针剜走了一块，偏偏想不起何时缝过它。' },
                   { speaker: '旁白', text: '你在人皮背脊处摸到一道极浅的烙印——那是「无骨城」旧戏班的暗记。' },
                   { speaker: '皮匠', text: '这张皮与傀儡戏棚有关。先收好这条线索。' }
                 ]);
@@ -1731,17 +1863,17 @@
       });
     },
 
-    // 第一章：账册（记忆+1）
     ch1_ledger() {
+      state.visited.ledger = true;
       if (state.flags.ledgerRead) {
         startDialogue([
-          { speaker: '旁白', text: '泛黄账册上密密麻麻记着十年来修补过的皮具与人情，墨迹早已被灯油熏暗。' }
+          { speaker: '旁白', text: '工作台油灯下的账册密密麻麻记着十年旧账，墨迹早已被灯油熏得发黄。' }
         ]);
         return;
       }
       state.flags.ledgerRead = true;
       startDialogue([
-        { speaker: '旁白', text: '你翻开案角陈年账册，纸页间夹着一截褪色红线，落款处是你亲手写下的生辰与师承。' },
+        { speaker: '旁白', text: '油灯暖光洒在工作台账册上，纸页间夹着一截褪色红线，落款处是你亲手写下的生辰与师承。' },
         { speaker: '皮匠', text: '原来如此……我姓苏，入行十年，师父临终前叮嘱过：宁缝残骨，不接活皮。' },
         { speaker: '旁白', text: '零碎的过往重新拼拢，心神稳了不少。' }
       ], () => {
@@ -1749,8 +1881,8 @@
       });
     },
 
-    // 第一章：门外的客人（进入第二章）
     ch1_guest() {
+      state.visited.guest = true;
       startDialogue([
         { speaker: '门外客人', text: '皮匠，夜深了。戏棚里昭娘的木偶断了骨，她托我捎来这枚铜铃。' },
         { speaker: '旁白', text: '门缝外只露出一截苍白袖口，一枚沾满雨水的铜铃滚落门槛，叮当声久久不散。' },
@@ -1760,8 +1892,8 @@
       });
     },
 
-    // 第二章：昭娘（对话后出现选择：烧记忆换真话 / 用骨针修木偶）
     ch2_zhaoniang() {
+      state.visited.zhaoniang = true;
       if (state.flags.ch2ChoiceDone) {
         startDialogue([
           { speaker: '昭娘', text: '夜风起得急了。回去吧，你家那扇纸门外，已经有人在等了。' }
@@ -1771,9 +1903,9 @@
       startDialogue([
         { speaker: '昭娘', text: '你终于来了。这戏棚唱了三十年傀儡戏，台下坐的早就不是活人。' },
         { speaker: '昭娘', text: '门外那道黑影盯上你很久了。我可以告诉你它的来历——但戏棚的规矩，世上没有白听的真话。' },
-        { speaker: '旁白', text: '她怀里抱着一具断了右臂的旧木偶，指尖在煤油灯下泛着瓷器般的冷白。' }
+        { speaker: '旁白', text: '她蒙着半透白纱坐在木凳上，怀里抱着一具断了右臂的旧木偶，指尖冷白如瓷。' }
       ], () => {
-        openChoice('第二章抉择 · 戏棚交易', '昭娘抬眼望你，灯火在她瞳孔里晃成两点碎金。', [
+        openChoice('第二章抉择 · 戏棚交易', '白纱后似乎有一双静水般的眼眸正望着你。', [
           {
             text: '烧一段记忆，换她说出真话',
             delta: '记忆 -1 · 线索(真相) +1',
@@ -1781,7 +1913,7 @@
               state.flags.ch2ChoiceDone = true;
               applyStats({ memory: -1, clues: 1 });
               startDialogue([
-                { speaker: '旁白', text: '你挑起一缕灯芯，一段关于幼年夏夜的记忆化作轻烟，在戏台前散得干干净净。' },
+                { speaker: '旁白', text: '你挑起火盆里一缕纸火，一段关于幼年夏夜的记忆化作青烟，在戏棚梁间散得干干净净。' },
                 { speaker: '昭娘', text: '痛快。听好了——门外黑影不是鬼，是你当年替无骨城剥下却未归位的旧皮。它要讨回你的名字。' },
                 { speaker: '皮匠', text: '……原来它在等的，一直是我。我这就回去。' }
               ], () => loadChapter(3));
@@ -1804,35 +1936,35 @@
       });
     },
 
-    // 第二章：木偶
     ch2_puppet() {
+      state.visited.puppet = true;
       state.flags.puppetSeen = true;
       startDialogue([
-        { speaker: '旁白', text: '戏台侧架挂着几具未上彩的素木偶，关节处缠着极细的生皮筋，随着穿堂风微微颔首。' },
+        { speaker: '旁白', text: '梁上垂下一排提线木偶，在穿堂风里轻轻摇晃。关节处缠着极细的生皮筋，似在模仿活人呼吸。' },
         { speaker: '皮匠', text: '这些木偶的缝线手法，和铺子里那张人皮竟出自同一脉。' }
       ]);
     },
 
-    // 第二章：煤油灯
     ch2_lamp() {
+      state.visited.lamp = true;
       state.flags.lampSeen = true;
       startDialogue([
-        { speaker: '旁白', text: '老式玻璃罩煤油灯芯跳动不休，灯壁熏出一圈暗红烟晕，照亮地上几行拖曳的脚印。' },
-        { speaker: '皮匠', text: '脚印只进不出……还是尽快与昭娘谈完，赶回皮匠铺吧。' }
+        { speaker: '旁白', text: '煤油灯旁的铁盆里正烧着黄纸，火星顺着暖流盘旋而上，映出地上几行只进不出的湿脚印。' },
+        { speaker: '皮匠', text: '纸灰未冷……还是尽快与昭娘谈完，赶回皮匠铺吧。' }
       ]);
     },
 
-    // 第三章：烛台
     ch3_candle() {
+      state.visited.candle = true;
       state.flags.candleSeen = true;
       startDialogue([
-        { speaker: '旁白', text: '青铜烛台上的白蜡已燃至底托，火苗在无风的屋里猛地歪向纸门方向。' },
+        { speaker: '旁白', text: '青铜烛台上的白蜡已燃至底托，暖黄火苗在无风的屋里猛地歪向纸门方向。' },
         { speaker: '皮匠', text: '烛火怕冷，也怕无骨之物。它就在门外不足三尺。' }
       ]);
     },
 
-    // 第三章：册子
     ch3_booklet() {
+      state.visited.booklet = true;
       if (state.flags.bookletRead) {
         startDialogue([
           { speaker: '旁白', text: '《缝骨旧册》末页写着一行朱砂小字：皮相可借，真骨唯心。' }
@@ -1848,14 +1980,14 @@
       });
     },
 
-    // 第三章：纸门（黑影）— 含第三章选择面板并进入结局判定
     ch3_door() {
+      state.visited.door = true;
       startDialogue([
-        { speaker: '旁白', text: '薄纸糊就的木格门外，那道修长黑影缓缓抬起手，五指贴在门纸上，却透不出半点骨节的轮廓。' },
+        { speaker: '旁白', text: '惨白纸门微微发颤，冷蓝幽光顺着门缝爬进屋里。那道巨大黑影缓缓抬手，五指贴在门纸上却无半点骨节。' },
         { speaker: '门外黑影', text: '皮匠……把皮还给我，或者，把你的骨借给我。' },
-        { speaker: '皮匠', text: '灯油将枯，躲不过这一遭了。' }
+        { speaker: '皮匠', text: '烛油将枯，躲不过这一遭了。' }
       ], () => {
-        openChoice('终章抉择 · 纸门黑影', '纸门吱呀作响，黑影已逼近门槛。', [
+        openChoice('终章抉择 · 纸门黑影', '纸门吱呀作响，门缝冷光愈发刺眼。', [
           {
             text: '推开纸门，以真名直面门外黑影',
             delta: '直面终局（保持当前记忆与线索）',
@@ -1883,7 +2015,7 @@
   };
 
   /* =====================================================================
-   * 碰撞检测与玩家移动
+   * 碰撞与探索移动
    * ===================================================================== */
   function collides(nx, ny) {
     const halfW = 11, halfH = 8;
@@ -1912,7 +2044,7 @@
     if (dx !== 0 || dy !== 0) {
       const len = Math.hypot(dx, dy);
       dx /= len; dy /= len;
-      const speed = 112;
+      const speed = 114;
       const stepX = dx * speed * dt;
       const stepY = dy * speed * dt;
 
@@ -1927,7 +2059,7 @@
 
       p.moving = true;
       p.walkTimer += dt;
-      if (p.walkTimer >= 0.19) {
+      if (p.walkTimer >= 0.18) {
         p.walkTimer = 0;
         p.frame = p.frame === 0 ? 1 : 0;
       }
@@ -1942,7 +2074,7 @@
       p.walkTimer = 0;
     }
 
-    // 检测最近的互动点
+    // 寻找最近互动点
     let best = null;
     let bestDist = Infinity;
     for (const item of INTERACTABLES) {
@@ -1955,8 +2087,12 @@
     }
 
     state.nearTarget = best;
-    if (best && !best.used) {
-      interactBannerText.textContent = `按 Z / 点击 互动：${best.label}`;
+    if (best) {
+      const done = Boolean(state.visited[best.id]);
+      interactBanner.classList.toggle('visited', done);
+      interactBannerText.textContent = done
+        ? `按 Z / 点击 再次查看：${best.label}`
+        : `按 Z / 点击 互动：${best.label}`;
       interactBanner.classList.add('visible');
     } else {
       interactBanner.classList.remove('visible');
@@ -1964,496 +2100,644 @@
   }
 
   function triggerNearestInteract() {
-    if (state.mode === 'dialogue') {
-      advanceDialogue();
-      return;
-    }
-    if (state.mode === 'inspect') {
-      closeSkinModal();
-      return;
-    }
-    if (state.mode === 'choice') {
-      selectChoice(state.choice.selected);
-      return;
-    }
+    if (state.mode === 'dialogue') { advanceDialogue(); return; }
+    if (state.mode === 'inspect') { closeSkinModal(); return; }
+    if (state.mode === 'choice') { selectChoice(state.choice.selected); return; }
     if (state.mode === 'explore' && state.nearTarget) {
       const fn = ACTIONS[state.nearTarget.action];
       if (fn) {
         SFX.confirm();
-        state.nearTarget.used = true;
         fn();
       }
     }
   }
 
   /* =====================================================================
-   * Canvas 2D 细节绘制（木纹、砖石、家具轮廓、四方向像素小人、粒子、雾气、光晕）
+   * 三章定制场景细节绘制（底图融合 + 丰富物件与环境动效）
    * ===================================================================== */
-  function drawProceduralRoom(t) {
+  function drawRoomBase(t) {
     const W = canvas.width, H = canvas.height;
     const ch = state.chapter;
 
-    // 1. 墙面砖石（顶部 y: 0..86）
-    ctx.fillStyle = ch === 2 ? '#161210' : ch === 3 ? '#121315' : '#181411';
-    ctx.fillRect(0, 0, W, 88);
+    // 1. 墙面砖石与木梁
+    ctx.fillStyle = ch === 2 ? '#15110f' : ch === 3 ? '#101216' : '#181310';
+    ctx.fillRect(0, 0, W, 94);
 
-    ctx.strokeStyle = 'rgba(255, 224, 195, 0.05)';
+    ctx.strokeStyle = ch === 3 ? 'rgba(150, 178, 210, 0.05)' : 'rgba(245, 205, 165, 0.05)';
     ctx.lineWidth = 1;
     for (let row = 0; row < 5; row++) {
       const y = row * 18;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-      const offset = (row % 2) * 22;
-      for (let x = offset; x < W; x += 44) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + 18);
-        ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      const offset = (row % 2) * 24;
+      for (let x = offset; x < W; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 18); ctx.stroke();
       }
     }
 
-    // 2. 地板木纹（y: 88..H）
-    const floorGrad = ctx.createLinearGradient(0, 88, 0, H);
-    floorGrad.addColorStop(0, ch === 3 ? '#171514' : '#1d1814');
-    floorGrad.addColorStop(1, '#0e0c0a');
+    // 2. 地板木纹
+    const floorGrad = ctx.createLinearGradient(0, 94, 0, H);
+    floorGrad.addColorStop(0, ch === 3 ? '#151618' : '#1d1713');
+    floorGrad.addColorStop(1, '#0c0a08');
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, 88, W, H - 88);
+    ctx.fillRect(0, 94, W, H - 94);
 
-    // 木板拼缝与木纹细节
-    for (let y = 92; y < H; y += 22) {
-      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    for (let y = 96; y < H; y += 22) {
+      ctx.fillStyle = 'rgba(0,0,0,0.36)';
       ctx.fillRect(24, y, W - 48, 1);
-      ctx.fillStyle = 'rgba(224,165,112,0.035)';
+      ctx.fillStyle = ch === 3 ? 'rgba(120,155,195,0.03)' : 'rgba(224,160,104,0.035)';
       ctx.fillRect(24, y + 2, W - 48, 1);
-      for (let x = 36 + ((y * 7) % 45); x < W - 36; x += 92) {
+      for (let x = 40 + ((y * 7) % 44); x < W - 36; x += 90) {
         ctx.fillStyle = 'rgba(0,0,0,0.28)';
         ctx.fillRect(x, y, 1, 22);
       }
     }
 
-    // 房间四周石砌边框
-    ctx.strokeStyle = '#332922';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 84, W - 48, H - 102);
-
-    // 3. 若有底图，以电影感暗调叠合在场景中
+    // 3. 若有对应场景底图，柔和融合到空间内
     const bg = bgImages[ch];
     if (bg && bg._ok) {
       ctx.save();
-      ctx.globalAlpha = 0.82;
+      ctx.globalAlpha = 0.52;
       const scale = Math.max(W / bg.width, H / bg.height);
       const dw = bg.width * scale;
       const dh = bg.height * scale;
       ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       ctx.restore();
 
-      // 叠一层低饱和暖灰压暗，保证角色与互动点清晰
-      ctx.fillStyle = 'rgba(12, 10, 9, 0.22)';
+      ctx.fillStyle = ch === 3 ? 'rgba(9, 11, 15, 0.42)' : 'rgba(13, 10, 8, 0.38)';
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 4. 章节专属细部道具（确保无图/有图都具备立体感）
-    drawChapterProps(ch, t);
+    // 房间石砌内框
+    ctx.strokeStyle = ch === 3 ? '#2c323b' : '#352a22';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 90, W - 48, H - 106);
+
+    // 4. 章节特色布景与动效
+    if (ch === 1) drawChapter1Scene(t);
+    else if (ch === 2) drawChapter2Scene(t);
+    else if (ch === 3) drawChapter3Scene(t);
   }
 
-  function drawChapterProps(ch, t) {
-    const flicker = 0.85 + Math.sin(t * 7.2) * 0.1 + Math.sin(t * 17.3) * 0.05;
+  /* 第一章：皮匠铺夜（油灯暖光、工作台、墙上的皮革、墙角木盒） */
+  function drawChapter1Scene(t) {
+    const flame = 0.85 + Math.sin(t * 8.4) * 0.1 + Math.sin(t * 19.2) * 0.05;
 
-    if (ch === 1) {
-      // 左裁皮案 + 黑漆木盒
-      drawWoodTable(64, 112, 88, 42);
-      ctx.fillStyle = '#14100e';
-      ctx.fillRect(94, 122, 28, 18);
-      ctx.strokeStyle = '#8b5e3c';
-      ctx.strokeRect(94.5, 122.5, 27, 17);
-      ctx.fillStyle = '#e07a3f';
-      ctx.fillRect(106, 130, 4, 3);
-
-      // 右账柜 + 账册 + 油灯
-      drawWoodTable(264, 112, 88, 42);
-      ctx.fillStyle = '#cbb99e';
-      ctx.fillRect(294, 124, 24, 16);
-      ctx.fillStyle = '#6c4d39';
-      ctx.fillRect(305, 124, 2, 16);
-      drawOilLamp(332, 126, flicker);
-
-      // 底部木门门槛
-      ctx.fillStyle = '#2c221b';
-      ctx.fillRect(172, 326, 76, 12);
-      ctx.fillStyle = 'rgba(170, 195, 220, 0.18)';
-      ctx.fillRect(180, 334, 60, 4);
-    } else if (ch === 2) {
-      // 戏台供桌 + 昭娘剪影
-      drawWoodTable(162, 92, 96, 44);
-      drawNpcSilhouette(210, 132, t);
-
-      // 左侧断臂木偶架
-      drawWoodTable(58, 196, 58, 42);
-      ctx.strokeStyle = '#9c7e65';
-      ctx.lineWidth = 2;
+    // 墙上横木架 + 悬挂鞣制皮革（随微风轻轻摆动）
+    ctx.fillStyle = '#33261d';
+    ctx.fillRect(110, 26, 200, 5);
+    const hides = [
+      { x: 132, w: 30, h: 40, color: '#5c3d2a', phase: 0.2 },
+      { x: 178, w: 36, h: 46, color: '#4a3122', phase: 1.4 },
+      { x: 230, w: 28, h: 38, color: '#6b4832', phase: 2.5 },
+      { x: 272, w: 26, h: 35, color: '#3f2a1e', phase: 3.7 }
+    ];
+    for (const h of hides) {
+      const sway = Math.sin(t * 1.4 + h.phase) * 2.2;
+      ctx.save();
+      ctx.translate(h.x + h.w / 2, 31);
+      ctx.fillStyle = '#8b684d';
+      ctx.fillRect(-1, -4, 2, 6);
       ctx.beginPath();
-      ctx.moveTo(87, 198);
-      ctx.lineTo(87, 228);
-      ctx.moveTo(74, 210);
-      ctx.lineTo(94, 210);
+      ctx.moveTo(-h.w * 0.44, 0);
+      ctx.lineTo(h.w * 0.44, 0);
+      ctx.quadraticCurveTo(h.w * 0.5 + sway, h.h * 0.55, h.w * 0.34 + sway, h.h);
+      ctx.quadraticCurveTo(sway * 0.5, h.h - 5, -h.w * 0.34 + sway, h.h);
+      ctx.quadraticCurveTo(-h.w * 0.5 + sway, h.h * 0.55, -h.w * 0.44, 0);
+      ctx.closePath();
+      ctx.fillStyle = h.color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(224, 150, 96, 0.22)';
+      ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillStyle = '#d3c2ae';
-      ctx.beginPath();
-      ctx.arc(87, 204, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 右侧煤油灯墩
-      drawWoodTable(304, 192, 52, 40);
-      drawOilLamp(330, 206, flicker);
-    } else if (ch === 3) {
-      // 上方惨白纸门 + 黑影
-      ctx.fillStyle = 'rgba(218, 212, 202, 0.24)';
-      ctx.fillRect(156, 40, 108, 66);
-      ctx.strokeStyle = '#3d332c';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(156, 40, 108, 66);
-      for (let gx = 174; gx < 264; gx += 18) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 40);
-        ctx.lineTo(gx, 106);
-        ctx.stroke();
-      }
-      // 门外黑影
-      const sway = Math.sin(t * 1.6) * 2.5;
-      ctx.fillStyle = 'rgba(6, 5, 6, 0.78)';
-      ctx.beginPath();
-      ctx.ellipse(210 + sway, 84, 15, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(210 + sway, 58, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 左青铜烛台
-      drawWoodTable(72, 198, 46, 40);
-      drawOilLamp(95, 212, flicker);
-
-      // 右缝骨旧册
-      drawWoodTable(296, 198, 54, 40);
-      ctx.fillStyle = '#c8b69b';
-      ctx.fillRect(311, 210, 24, 16);
-      ctx.fillStyle = '#a34432';
-      ctx.fillRect(313, 212, 4, 12);
+      ctx.restore();
     }
+
+    // 墙角黑漆木盒（左上角）
+    ctx.fillStyle = 'rgba(0,0,0,0.52)';
+    ctx.fillRect(56, 114, 38, 24);
+    ctx.fillStyle = '#181210';
+    ctx.fillRect(54, 108, 36, 24);
+    ctx.strokeStyle = '#7d5639';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(54.5, 108.5, 35, 23);
+    ctx.fillStyle = '#31231b';
+    ctx.fillRect(56, 110, 32, 8);
+    ctx.fillStyle = '#e07a3f';
+    ctx.fillRect(70, 117, 5, 3); // 铜锁扣
+
+    // 裁皮工作台（居中偏右）
+    drawWoodTable(196, 118, 122, 46);
+    // 工作台上的半张皮料 + 裁皮刀
+    ctx.fillStyle = '#5e402d';
+    ctx.fillRect(206, 128, 34, 22);
+    ctx.fillStyle = '#9aa0a6';
+    ctx.fillRect(216, 146, 14, 2);
+    ctx.fillStyle = '#3d2a1e';
+    ctx.fillRect(210, 145, 7, 4);
+
+    // 摊开的陈年账册
+    ctx.fillStyle = '#d3c1a6';
+    ctx.fillRect(248, 127, 28, 18);
+    ctx.fillStyle = '#6c4d39';
+    ctx.fillRect(261, 127, 2, 18);
+    ctx.fillStyle = 'rgba(65, 45, 32, 0.55)';
+    ctx.fillRect(251, 131, 8, 1.5);
+    ctx.fillRect(251, 135, 7, 1.5);
+    ctx.fillRect(265, 131, 8, 1.5);
+    ctx.fillRect(265, 136, 6, 1.5);
+
+    // 工作台右侧油灯（带摇曳火苗）
+    drawDynamicFlameLamp(296, 130, t, flame, 'oil');
+
+    // 底部木门门槛与冷雨微光
+    ctx.fillStyle = '#281f19';
+    ctx.fillRect(166, 324, 88, 14);
+    ctx.fillStyle = `rgba(136, 168, 200, ${0.14 + Math.sin(t * 2) * 0.04})`;
+    ctx.fillRect(174, 333, 72, 4);
+  }
+
+  /* 第二章：傀儡戏棚（一排吊着的提线木偶、昭娘蒙白纱坐木凳、烧纸） */
+  function drawChapter2Scene(t) {
+    // 顶部戏棚横梁
+    ctx.fillStyle = '#241b15';
+    ctx.fillRect(0, 14, 420, 10);
+    ctx.fillStyle = '#3b2c22';
+    ctx.fillRect(0, 22, 420, 2);
+
+    // 一排吊着的提线木偶（左右排开，带细线与不同频率摇晃）
+    const puppets = [
+      { x: 64,  len: 46, phase: 0.0, scale: 0.92 },
+      { x: 102, len: 54, phase: 1.1, scale: 1.02 },
+      { x: 140, len: 42, phase: 2.3, scale: 0.88 },
+      { x: 286, len: 44, phase: 0.7, scale: 0.90 },
+      { x: 326, len: 52, phase: 1.9, scale: 0.98 },
+      { x: 364, len: 42, phase: 3.1, scale: 0.86 }
+    ];
+    for (const pp of puppets) {
+      const angle = Math.sin(t * 1.55 + pp.phase) * 0.085;
+      ctx.save();
+      ctx.translate(pp.x, 24);
+      ctx.rotate(angle);
+
+      // 提线
+      ctx.strokeStyle = 'rgba(218, 204, 186, 0.26)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(0, pp.len);
+      ctx.moveTo(-6, 0); ctx.lineTo(-9 * pp.scale, pp.len + 16 * pp.scale);
+      ctx.moveTo(6, 0); ctx.lineTo(9 * pp.scale, pp.len + 16 * pp.scale);
+      ctx.stroke();
+
+      // 木偶头与衣袍
+      const py = pp.len;
+      const s = pp.scale;
+      ctx.fillStyle = '#d2c0aa';
+      ctx.beginPath();
+      ctx.arc(0, py, 5 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#241b18';
+      ctx.fillRect(-2 * s, py - 1, 1.5 * s, 1.5 * s);
+      ctx.fillRect(1 * s, py - 1, 1.5 * s, 1.5 * s);
+
+      ctx.fillStyle = '#402c25';
+      ctx.beginPath();
+      ctx.moveTo(-6 * s, py + 6 * s);
+      ctx.lineTo(6 * s, py + 6 * s);
+      ctx.lineTo(8 * s, py + 28 * s);
+      ctx.lineTo(-8 * s, py + 28 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // 垂落木偶手脚
+      ctx.strokeStyle = '#b49c82';
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(-6 * s, py + 9 * s); ctx.lineTo(-10 * s, py + 20 * s);
+      ctx.moveTo(6 * s, py + 9 * s);  ctx.lineTo(10 * s, py + 20 * s);
+      ctx.moveTo(-3 * s, py + 28 * s); ctx.lineTo(-4 * s, py + 36 * s);
+      ctx.moveTo(3 * s, py + 28 * s);  ctx.lineTo(4 * s, py + 36 * s);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 昭娘：蒙白纱坐在木凳上（居中偏上）
+    const zx = 210, zy = 148;
+    const breath = Math.sin(t * 2.0) * 1.1;
+    const veilWave = Math.sin(t * 2.6) * 2.4;
+
+    // 木凳与阴影
+    ctx.fillStyle = 'rgba(0,0,0,0.52)';
+    ctx.beginPath();
+    ctx.ellipse(zx, zy + 22, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3a291f';
+    ctx.fillRect(zx - 18, zy + 8, 36, 7);
+    ctx.fillStyle = '#261a14';
+    ctx.fillRect(zx - 15, zy + 15, 4, 8);
+    ctx.fillRect(zx + 11, zy + 15, 4, 8);
+
+    // 昭娘深绯衣裙
+    ctx.fillStyle = '#452320';
+    ctx.beginPath();
+    ctx.moveTo(zx - 11, zy - 4 + breath);
+    ctx.lineTo(zx + 11, zy - 4 + breath);
+    ctx.lineTo(zx + 15, zy + 18);
+    ctx.lineTo(zx - 15, zy + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // 披帛与怀中旧木偶
+    ctx.fillStyle = '#993d2d';
+    ctx.fillRect(zx - 11, zy - 2 + breath, 22, 4);
+    ctx.fillStyle = '#bfa992';
+    ctx.fillRect(zx - 6, zy + 4 + breath, 12, 6);
+
+    // 头部与蒙面白纱（微飘半透明白纱）
+    ctx.fillStyle = '#181414';
+    ctx.beginPath();
+    ctx.arc(zx, zy - 14 + breath, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e07a3f';
+    ctx.fillRect(zx + 4, zy - 19 + breath, 4, 2); // 簪子
+
+    ctx.fillStyle = 'rgba(236, 232, 226, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(zx - 7, zy - 17 + breath);
+    ctx.lineTo(zx + 7, zy - 17 + breath);
+    ctx.quadraticCurveTo(zx + 9 + veilWave * 0.5, zy - 5, zx + 6 + veilWave, zy + 2 + breath);
+    ctx.quadraticCurveTo(zx + veilWave * 0.4, zy + 4 + breath, zx - 6 + veilWave * 0.7, zy + 2 + breath);
+    ctx.quadraticCurveTo(zx - 9 + veilWave * 0.3, zy - 5, zx - 7, zy - 17 + breath);
+    ctx.closePath();
+    ctx.fill();
+
+    // 右侧：烧纸铁盆 + 煤油灯
+    const bx = 326, by = 208;
+    const fire = 0.84 + Math.sin(t * 10.2) * 0.12 + Math.cos(t * 18.7) * 0.06;
+    ctx.fillStyle = 'rgba(0,0,0,0.52)';
+    ctx.beginPath();
+    ctx.ellipse(bx, by + 11, 20, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 铁火盆
+    ctx.fillStyle = '#252120';
+    ctx.beginPath();
+    ctx.ellipse(bx, by + 4, 16, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a3d35';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // 盆中黄纸与跳动火舌
+    ctx.fillStyle = '#c49d56';
+    ctx.fillRect(bx - 8, by + 1, 9, 4);
+    ctx.fillStyle = '#3b332d';
+    ctx.fillRect(bx + 1, by + 2, 7, 3);
+    drawDynamicFlameLamp(bx, by + 1, t, fire, 'brazier');
+
+    // 旁边的煤油灯
+    drawDynamicFlameLamp(bx + 22, by - 2, t, fire * 0.95, 'oil');
+  }
+
+  /* 第三章：门外黑影（纸门/纸窗投出巨大黑影、纸门微微抖动、门缝冷蓝光） */
+  function drawChapter3Scene(t) {
+    const tremorX = Math.sin(t * 19.5) * 0.7 + Math.sin(t * 7.3) * 0.45;
+    const coldPulse = 0.75 + Math.sin(t * 2.2) * 0.25;
+    const candleFlame = 0.85 + Math.sin(t * 9.5) * 0.1 + Math.sin(t * 21) * 0.05;
+
+    // 纸门外泄的冷蓝地光（门缝冷蓝光）
+    const slitGlow = ctx.createLinearGradient(210, 100, 210, 178);
+    slitGlow.addColorStop(0, `rgba(116, 172, 224, ${0.42 * coldPulse})`);
+    slitGlow.addColorStop(0.45, `rgba(88, 134, 184, ${0.16 * coldPulse})`);
+    slitGlow.addColorStop(1, 'rgba(88, 134, 184, 0)');
+    ctx.fillStyle = slitGlow;
+    ctx.beginPath();
+    ctx.moveTo(150, 102);
+    ctx.lineTo(270, 102);
+    ctx.lineTo(312, 178);
+    ctx.lineTo(108, 178);
+    ctx.closePath();
+    ctx.fill();
+
+    // 纸门木框与微微抖动的门纸
+    ctx.save();
+    ctx.translate(tremorX, 0);
+
+    // 两侧纸窗（辅助冷光）
+    for (const wx of [54, 306]) {
+      ctx.fillStyle = `rgba(148, 176, 206, ${0.18 * coldPulse})`;
+      ctx.fillRect(wx, 34, 60, 48);
+      ctx.strokeStyle = '#30343b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(wx, 34, 60, 48);
+      ctx.beginPath();
+      ctx.moveTo(wx + 30, 34); ctx.lineTo(wx + 30, 82);
+      ctx.moveTo(wx, 58); ctx.lineTo(wx + 60, 58);
+      ctx.stroke();
+    }
+
+    // 中央双扇纸门
+    ctx.fillStyle = `rgba(182, 202, 220, ${0.32 + coldPulse * 0.08})`;
+    ctx.fillRect(148, 22, 124, 80);
+
+    // 门外投出的巨大黑影（压迫感强，随呼吸起伏）
+    const loom = Math.sin(t * 1.45) * 3.5;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(148, 22, 124, 80);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(6, 7, 10, 0.84)';
+    // 宽阔肩背与身躯
+    ctx.beginPath();
+    ctx.ellipse(210, 96 - loom * 0.3, 46 + loom * 0.4, 52 + loom * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 巨大头颅剪影
+    ctx.beginPath();
+    ctx.ellipse(210, 46 - loom * 0.25, 19, 23, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 贴在门纸上的修长鬼手剪影
+    ctx.beginPath();
+    ctx.ellipse(174, 64 + loom * 0.2, 8, 12, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(246, 62 - loom * 0.2, 8, 12, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 纸门木格棂条
+    ctx.strokeStyle = '#2c2928';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(148, 22, 124, 80);
+    ctx.lineWidth = 1.2;
+    for (let gx = 168; gx < 272; gx += 20) {
+      ctx.beginPath(); ctx.moveTo(gx, 22); ctx.lineTo(gx, 102); ctx.stroke();
+    }
+    for (let gy = 42; gy < 102; gy += 20) {
+      ctx.beginPath(); ctx.moveTo(148, gy); ctx.lineTo(272, gy); ctx.stroke();
+    }
+
+    // 中央与底部高亮冷蓝门缝
+    ctx.fillStyle = `rgba(148, 206, 255, ${0.72 * coldPulse})`;
+    ctx.fillRect(209, 22, 2, 80);
+    ctx.fillRect(148, 100, 124, 2.5);
+    ctx.restore();
+
+    // 左侧：石墩 + 青铜烛台
+    drawWoodTable(78, 200, 44, 34);
+    drawDynamicFlameLamp(100, 212, t, candleFlame, 'candle');
+
+    // 右侧：旧案几 + 缝骨旧册
+    drawWoodTable(294, 200, 52, 34);
+    ctx.fillStyle = '#cbb89d';
+    ctx.fillRect(308, 209, 24, 16);
+    ctx.fillStyle = '#9c3a2a';
+    ctx.fillRect(310, 211, 4, 12);
+    ctx.fillStyle = '#5c4636';
+    ctx.fillRect(317, 213, 11, 1.5);
+    ctx.fillRect(317, 217, 9, 1.5);
   }
 
   function drawWoodTable(x, y, w, h) {
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(x + 4, y + 6, w, h);
     ctx.fillStyle = '#2a2019';
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = '#4a392d';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#4c3a2e';
+    ctx.lineWidth = 1.3;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     ctx.fillStyle = 'rgba(224,148,88,0.08)';
     ctx.fillRect(x + 2, y + 2, w - 4, 5);
   }
 
-  function drawOilLamp(x, y, flicker) {
-    ctx.fillStyle = '#5c4635';
-    ctx.fillRect(x - 5, y + 2, 10, 5);
-    ctx.fillStyle = `rgba(255, 196, 118, ${0.85 * flicker})`;
-    ctx.beginPath();
-    ctx.arc(x, y - 2, 3.5 * flicker, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  function drawDynamicFlameLamp(x, y, t, flicker, kind) {
+    const lean = Math.sin(t * 7.8) * 1.6;
+    if (kind === 'candle') {
+      ctx.fillStyle = '#6c5a44';
+      ctx.fillRect(x - 6, y + 5, 12, 4);
+      ctx.fillRect(x - 2, y + 1, 4, 5);
+      ctx.fillStyle = '#dfd5c5';
+      ctx.fillRect(x - 2.5, y - 6, 5, 8);
+    } else if (kind === 'oil') {
+      ctx.fillStyle = '#634935';
+      ctx.fillRect(x - 6, y + 2, 12, 5);
+      ctx.fillStyle = '#3d2c20';
+      ctx.fillRect(x - 3, y - 1, 6, 3);
+    }
 
-  function drawNpcSilhouette(x, y, t) {
-    const bob = Math.sin(t * 2.2) * 1.2;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    const fy = kind === 'candle' ? y - 8 : y - 3;
+    const h = (kind === 'brazier' ? 12 : 8) * flicker;
+    const w = (kind === 'brazier' ? 6.5 : 3.6) * flicker;
+
+    ctx.fillStyle = 'rgba(235, 116, 44, 0.85)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 18, 12, 5, 0, 0, Math.PI * 2);
+    ctx.moveTo(x - w, fy);
+    ctx.quadraticCurveTo(x + lean, fy - h * 1.4, x + w, fy);
+    ctx.closePath();
     ctx.fill();
-    // 长裙
-    ctx.fillStyle = '#3b2622';
-    ctx.fillRect(x - 9, y - 2 + bob, 18, 18);
-    // 披帛暖红
-    ctx.fillStyle = '#9c4330';
-    ctx.fillRect(x - 10, y + 1 + bob, 20, 4);
-    // 头与发髻
-    ctx.fillStyle = '#dec9b4';
-    ctx.fillRect(x - 5, y - 12 + bob, 10, 10);
-    ctx.fillStyle = '#181414';
-    ctx.fillRect(x - 6, y - 15 + bob, 12, 5);
-    ctx.fillStyle = '#e07a3f';
-    ctx.fillRect(x + 4, y - 14 + bob, 3, 2);
+
+    ctx.fillStyle = 'rgba(255, 224, 152, 0.92)';
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.48, fy);
+    ctx.quadraticCurveTo(x + lean * 0.6, fy - h * 0.85, x + w * 0.48, fy);
+    ctx.closePath();
+    ctx.fill();
   }
 
   /* =====================================================================
-   * 互动点暖光与脉冲光圈
+   * 贴合场景物件的互动高亮光圈（无悬浮大矩形；互动过后变暗）
    * ===================================================================== */
   function drawInteractables(t) {
     for (const item of INTERACTABLES) {
       if (item.ch !== state.chapter) continue;
-      const isNear = state.nearTarget && state.nearTarget.id === item.id && !item.used;
-      const pulse = (Math.sin(t * 4.2) + 1) * 0.5;
+      const isNear = state.nearTarget && state.nearTarget.id === item.id;
+      const isVisited = Boolean(state.visited[item.id]);
+      const breath = (Math.sin(t * 3.4 + item.x * 0.03) + 1) * 0.5;
 
-      if (item.used) {
-        // 已互动：提示暗下去，只留一个很淡的灰色菱形
-        ctx.save();
-        ctx.translate(item.x, item.y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = 'rgba(150, 140, 126, 0.18)';
-        ctx.fillRect(-2, -2, 4, 4);
-        ctx.restore();
-        continue;
-      }
+      const rx = item.rx || 24;
+      const ry = item.ry || 13;
 
-      // 平时：微弱暖光点 + 细腻轮廓
-      const baseGlow = ctx.createRadialGradient(item.x, item.y, 1, item.x, item.y, isNear ? 30 : 18);
-      baseGlow.addColorStop(0, isNear ? 'rgba(224, 122, 63, 0.55)' : 'rgba(224, 122, 63, 0.28)');
-      baseGlow.addColorStop(1, 'rgba(224, 122, 63, 0)');
-      ctx.fillStyle = baseGlow;
-      ctx.beginPath();
-      ctx.arc(item.x, item.y, isNear ? 30 : 18, 0, Math.PI * 2);
-      ctx.fill();
+      // 颜色区分：未互动为暖琥珀光；已互动自动变暗为低饱和灰褐
+      const rgb = isVisited ? '156, 142, 128' : '224, 122, 63';
+      const brightRgb = isVisited ? '194, 180, 166' : '255, 186, 118';
+      const baseAlpha = isVisited ? (isNear ? 0.42 : 0.16) : (isNear ? 0.88 : 0.34 + breath * 0.18);
 
-      // 中心暖光菱形
+      // 1. 贴地椭圆柔和光晕（紧贴物件底部）
       ctx.save();
       ctx.translate(item.x, item.y);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = isNear ? '#ffb97d' : 'rgba(224, 122, 63, 0.72)';
-      const sz = isNear ? 5.5 : 3.5;
-      ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, rx * 0.25, 0, 0, rx * (isNear ? 1.35 : 1.1));
+      grad.addColorStop(0, `rgba(${rgb}, ${isNear ? (isVisited ? 0.2 : 0.36) : (isVisited ? 0.06 : 0.14)})`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx * (isNear ? 1.35 : 1.1), 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
-      // 平时弱轮廓圈
-      ctx.strokeStyle = isNear ? 'rgba(224, 122, 63, 0.92)' : 'rgba(224, 122, 63, 0.34)';
-      ctx.lineWidth = isNear ? 1.8 : 1;
+      // 2. 贴合椭圆主轮廓光圈
+      ctx.strokeStyle = `rgba(${isNear ? brightRgb : rgb}, ${baseAlpha})`;
+      ctx.lineWidth = isNear ? 1.6 : 1;
       ctx.beginPath();
-      ctx.arc(item.x, item.y, 10 + pulse * 3, 0, Math.PI * 2);
+      ctx.ellipse(item.x, item.y, rx + (isNear ? breath * 2.5 : 0), ry + (isNear ? breath * 1.4 : 0), 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 靠近时：额外双层扩散脉冲光圈 + 名称标签
+      // 3. 靠近时：向外缓慢扩散的细脉冲光圈 + 极简无框文字微光（绝无悬浮大矩形）
       if (isNear) {
-        const ringR = 13 + ((t * 28) % 20);
-        const ringA = Math.max(0, 1 - (ringR - 13) / 20);
-        ctx.strokeStyle = `rgba(255, 178, 107, ${ringA * 0.85})`;
-        ctx.lineWidth = 1.5;
+        const prog = (t * 1.15) % 1;
+        const pAlpha = (1 - prog) * (isVisited ? 0.35 : 0.72);
+        ctx.strokeStyle = `rgba(${brightRgb}, ${pAlpha})`;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(item.x, item.y, ringR, 0, Math.PI * 2);
+        ctx.ellipse(item.x, item.y, rx + prog * 14, ry + prog * 8, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.font = '11px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        const tw = ctx.measureText(item.label).width + 12;
-        ctx.fillStyle = 'rgba(12, 10, 9, 0.82)';
-        ctx.fillRect(item.x - tw / 2, item.y - 30, tw, 17);
-        ctx.strokeStyle = 'rgba(224, 122, 63, 0.75)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(item.x - tw / 2 + 0.5, item.y - 29.5, tw - 1, 16);
-        ctx.fillStyle = '#f5e6d3';
-        ctx.fillText(item.label, item.x, item.y - 18);
-      }
-    }
-  }
-
-  /* =====================================================================
-   * 四方向两帧行走：苏禾 Q 版小人
-   * ===================================================================== */
-  function drawPlayer(t) {
-    const p = state.player;
-    const x = Math.round(p.x), y = Math.round(p.y);
-    const step = p.moving ? (p.frame === 0 ? 1 : -1) : 0;
-    const bob = p.moving ? (p.frame === 0 ? -0.8 : 0) : Math.sin(t * 2.5) * 0.35;
-    const S = 2.0;
-
-    let spr = playerImgs[p.dir] || playerImgs.down;
-    let walkFrame = false;
-    if (p.moving && (p.dir === 'left' || p.dir === 'right')) {
-      const f = playerWalk[p.dir][p.frame];
-      if (f && f._ok) { spr = f; walkFrame = true; }
-    }
-    if (spr._ok) {
-      const h = 80, w = h * (spr.naturalWidth / spr.naturalHeight);
-      const swing = walkFrame ? 0 : (p.moving ? (p.frame === 0 ? 1 : -1) : 0);
-      const bobPx = walkFrame ? (p.frame === 0 ? -0.6 : -1.6) : (p.moving ? (p.frame === 0 ? -2.2 : -0.6) : Math.sin(t * 2.5) * 0.5);
-      const sway = swing * 0.045;
-      const squash = 1 + swing * 0.025;
-      ctx.save();
-      ctx.translate(x, y + 6 + bobPx);
-      ctx.rotate(sway);
-      ctx.scale(1, squash);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(spr, -w / 2, -h, w, h);
-      ctx.restore();
-
-      /* 脚步扬尘 */
-      if (p.moving && p.frame === 1) {
         ctx.save();
-        ctx.globalAlpha = 0.22;
-        ctx.fillStyle = '#d8c8b0';
-        ctx.beginPath(); ctx.ellipse(x - 8, y + 5, 6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x + 7, y + 4, 4.5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '11px "Songti SC", "SimSun", serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = isVisited ? 'rgba(186, 174, 160, 0.78)' : '#f7e5cf';
+        ctx.fillText(isVisited ? `${item.label} · 已察` : item.label, item.x, item.y - ry - 9);
         ctx.restore();
       }
-    } else {
-    const S = 2.0;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-    ctx.beginPath(); ctx.ellipse(x, y + 5, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.save(); ctx.translate(x, y); ctx.scale(S, S);
-    const rr = (rx, ry, w, h, r) => { ctx.beginPath(); ctx.moveTo(rx + r, ry); ctx.arcTo(rx + w, ry, rx + w, ry + h, r); ctx.arcTo(rx + w, ry + h, rx, ry + h, r); ctx.arcTo(rx, ry + h, rx, ry, r); ctx.arcTo(rx, ry, rx + w, ry, r); ctx.closePath(); };
-    const fillRR = (rx, ry, w, h, r, c) => { rr(rx, ry, w, h, r); ctx.fillStyle = c; ctx.fill(); };
-    const strokeRR = (rx, ry, w, h, r, c, lw) => { rr(rx, ry, w, h, r); ctx.strokeStyle = c; ctx.lineWidth = lw || 0.4; ctx.stroke(); };
-    const circle = (cx, cy, r, c) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); };
-    const ellipse = (cx, cy, rx, ry, c) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); };
-    const line = (x1, y1, x2, y2, c, lw) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = c; ctx.lineWidth = lw || 0.8; ctx.stroke(); };
-
-    const SKIN = '#e7cbb0', SKIN_SH = '#d3b08f', HAIR = '#1d1715', HAIR_HI = '#3a2c25';
-    const ROBE = '#35302c', ROBE_D = '#2a2622', APRON = '#5c4231', APRON_D = '#483325', STRAP = '#6d4f3a';
-    const BONE = '#dcc79c', RED = '#b23a32', SILVER = '#9a9a96', SANDAL = '#c9a46e';
-
-    function drawFrontBack(dir) {
-      // 草鞋 + 腿
-      fillRR(-4.4, -5.4 + step * 0.3, 3.8, 5.6, 1.5, '#2b2724');
-      fillRR(0.6, -5.4 - step * 0.3, 3.8, 5.6, 1.5, '#2b2724');
-      line(-4.4, -2.4, -0.6, -2.4, '#6b5b46', 0.7); line(0.6, -2.4, 4.4, -2.4, '#6b5b46', 0.7);
-      ellipse(-2.7, 1.2 + step * 0.3, 2.7, 1.4, SANDAL);
-      ellipse(2.7, 1.2 - step * 0.3, 2.7, 1.4, SANDAL);
-      // 布衣
-      fillRR(-6.4, -14.2, 12.8, 10.4, 3, ROBE);
-      strokeRR(-6.4, -14.2, 12.8, 10.4, 3, 'rgba(15,11,9,0.55)', 0.45);
-      line(-2.2, -14.2, 0, -11.2, ROBE_D, 0.9); line(2.2, -14.2, 0, -11.2, ROBE_D, 0.9);
-      // 皮围裙
-      fillRR(-5.2, -12.6, 10.4, 9.6, 1.8, APRON);
-      strokeRR(-5.2, -12.6, 10.4, 9.6, 1.8, 'rgba(15,11,9,0.5)', 0.4);
-      if (dir === 'up') {
-        line(-4, -14, 3.4, -8.6, STRAP, 1.1); line(4, -14, -3.4, -8.6, STRAP, 1.1);
-        fillRR(-5, -5.4, 10, 1.8, 0.8, '#1b1512');
-      } else {
-        fillRR(-2.9, -9.6, 5.8, 3.4, 1.0, APRON_D);
-        line(-2.9, -9.2, 2.9, -9.2, '#7e5c43', 0.5);
-        line(-3.6, -14.2, -3.2, -12.4, STRAP, 1.1); line(3.6, -14.2, 3.2, -12.4, STRAP, 1.1);
-        fillRR(-6.4, -5.6, 12.8, 1.9, 0.8, '#1b1512');
-        // 工具
-        line(-4.6, -5.3, -4.6, -3.2, BONE, 0.8); line(-3.7, -5.3, -3.7, -3.2, '#cfb488', 0.7);
-        circle(-2.2, -4.2, 0.9, '#d8c39a'); circle(-2.2, -4.2, 0.35, '#7b6548');
-        line(0.2, -5.4, 1.6, -3.4, SILVER, 0.7); line(1.6, -5.4, 0.2, -3.4, SILVER, 0.7); circle(0.9, -5.4, 0.55, RED);
-        line(3.6, -5.4, 3.6, -2.9, BONE, 0.9);
-      }
-      // 手臂 + 手 + 左腕红头绳
-      fillRR(-8.6, -14.0, 3.2, 7.0, 1.6, ROBE_D);
-      fillRR(5.4, -14.0, 3.2, 7.0, 1.6, ROBE_D);
-      strokeRR(-8.6, -14.0, 3.2, 7.0, 1.6, 'rgba(15,11,9,0.45)', 0.4);
-      strokeRR(5.4, -14.0, 3.2, 7.0, 1.6, 'rgba(15,11,9,0.45)', 0.4);
-      circle(-7.0, -6.4, 1.5, SKIN); circle(7.0, -6.4, 1.5, SKIN);
-      fillRR(-8.4, -7.6, 2.8, 1.2, 0.5, RED);
-      // 颈 + 旧痕
-      fillRR(-1.5, -15.6, 3.0, 2.0, 0.8, SKIN_SH);
-      line(0.7, -15.4, 0.9, -14.2, '#8a2f2a', 0.6);
-      // 头
-      ellipse(0, -21.8, 8.0, 7.4, SKIN);
-      strokeRR(-8.4, -29.4, 16.8, 15.2, 7.4, 'rgba(60,38,26,0.42)', 0.45);
-      if (dir === 'up') {
-        ellipse(0, -22.2, 8.5, 7.9, HAIR);
-        ellipse(0, -25.6, 4.6, 1.9, HAIR_HI);
-      } else {
-        circle(-7.9, -21.6, 1.25, SKIN); circle(7.9, -21.6, 1.25, SKIN);
-        ellipse(-4.4, -24.4, 3.9, 3.2, HAIR); ellipse(4.4, -24.4, 3.9, 3.2, HAIR); ellipse(0, -25.2, 4.2, 2.9, HAIR);
-        ellipse(-3.6, -22.4, 2.4, 2.1, HAIR); ellipse(3.6, -22.4, 2.4, 2.1, HAIR); ellipse(0, -21.6, 1.6, 1.4, HAIR);
-        ellipse(-3.2, -20.4, 1.55, 1.95, '#1a1412'); ellipse(3.2, -20.4, 1.55, 1.95, '#1a1412');
-        circle(-3.7, -21.1, 0.6, '#fff8ec'); circle(2.7, -21.1, 0.6, '#fff8ec');
-        ellipse(-5.4, -18.4, 2.0, 1.15, 'rgba(214,124,98,0.36)'); ellipse(5.4, -18.4, 2.0, 1.15, 'rgba(214,124,98,0.36)');
-        ctx.beginPath(); ctx.arc(0, -18.1, 1.15, 0.12 * Math.PI, 0.88 * Math.PI); ctx.strokeStyle = '#8e5446'; ctx.lineWidth = 0.6; ctx.stroke();
-      }
-      circle(-0.2, -29.6, 3.3, HAIR); circle(-0.2, -31.2, 1.2, HAIR_HI);
-      line(-5.6, -30.6, 5.6, -28.8, BONE, 1.15); circle(-5.7, -30.6, 0.95, '#ecdab2'); circle(5.7, -28.8, 0.8, '#c9b287');
     }
-
-    function drawSide(dir) {
-      ctx.save(); ctx.scale(dir === 'right' ? 1 : -1, 1);
-      // 腿 + 草鞋（一前一后）
-      fillRR(-3.6, -5.2 + step * 0.4, 3.4, 5.4, 1.4, '#2b2724');
-      fillRR(0.2, -5.2 - step * 0.4, 3.4, 5.4, 1.4, '#2b2724');
-      line(-3.6, -2.2, -0.2, -2.2, '#6b5b46', 0.7); line(0.2, -2.2, 3.6, -2.2, '#6b5b46', 0.7);
-      ellipse(-1.6, 1.2 + step * 0.5, 2.6, 1.35, SANDAL);
-      ellipse(2.0, 1.2 - step * 0.5, 2.6, 1.35, SANDAL);
-      // 躯干
-      fillRR(-4.8, -14.2, 9.6, 10.4, 2.8, ROBE);
-      strokeRR(-4.8, -14.2, 9.6, 10.4, 2.8, 'rgba(15,11,9,0.55)', 0.45);
-      // 围裙侧片
-      fillRR(-0.6, -12.6, 5.6, 9.6, 1.6, APRON);
-      strokeRR(-0.6, -12.6, 5.6, 9.6, 1.6, 'rgba(15,11,9,0.5)', 0.4);
-      line(-0.2, -14.0, 0.8, -12.4, STRAP, 1.0);
-      fillRR(-5.0, -5.6, 10.4, 1.9, 0.8, '#1b1512');
-      // 工具
-      line(1.2, -5.3, 1.2, -3.0, BONE, 0.8); line(2.4, -5.1, 2.4, -3.2, '#cfb488', 0.7);
-      circle(3.6, -4.2, 0.7, SILVER);
-      // 手臂 + 手 + 红头绳
-      fillRR(-2.6, -13.6, 4.4, 6.6, 1.6, ROBE_D);
-      strokeRR(-2.6, -13.6, 4.4, 6.6, 1.6, 'rgba(15,11,9,0.45)', 0.4);
-      circle(0.9, -6.2, 1.4, SKIN);
-      fillRR(-1.6, -7.2, 3.0, 1.15, 0.5, RED);
-      // 颈
-      fillRR(-0.4, -15.6, 2.6, 2.0, 0.8, SKIN_SH);
-      line(1.4, -15.4, 1.6, -14.2, '#8a2f2a', 0.6);
-      // 头：后脑头发 + 脸侧
-      ellipse(0.4, -22.6, 6.6, 7.0, HAIR);
-      ellipse(3.0, -21.6, 4.4, 5.8, SKIN);
-      strokeRR(-5.4, -29.0, 13.4, 13.4, 6.4, 'rgba(60,38,26,0.40)', 0.45);
-      // 顶部刘海
-      ellipse(2.6, -25.4, 4.4, 2.6, HAIR);
-      ellipse(5.0, -23.8, 1.8, 2.0, HAIR);
-      // 侧发
-      ellipse(-2.4, -20.0, 2.4, 4.0, HAIR);
-      // 侧脸
-      circle(1.6, -21.6, 1.1, SKIN_SH); // 耳
-      ellipse(5.2, -20.2, 1.35, 1.75, '#1a1412');
-      circle(5.6, -20.9, 0.5, '#fff8ec');
-      ellipse(6.6, -18.4, 1.4, 0.8, 'rgba(214,124,98,0.40)');
-      line(6.4, -18.0, 7.4, -17.6, '#8e5446', 0.55);
-      // 发髻 + 骨簪
-      circle(-2.0, -29.2, 3.2, HAIR); circle(-2.0, -30.8, 1.1, HAIR_HI);
-      line(-6.8, -30.4, 3.6, -28.6, BONE, 1.15); circle(-6.9, -30.4, 0.9, '#ecdab2');
-      ctx.restore();
-    }
-
-    if (p.dir === 'up') drawFrontBack('up');
-    else if (p.dir === 'down') drawFrontBack('down');
-    else drawSide(p.dir);
-
-    ctx.restore();
-    }
-
-    const aura = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 44);
-    aura.addColorStop(0, 'rgba(224, 122, 63, 0.13)'); aura.addColorStop(1, 'rgba(224, 122, 63, 0)');
-    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(x, y - 8, 44, 0, Math.PI * 2); ctx.fill();
   }
 
   /* =====================================================================
-   * 灯光径向渐变、雾气、浮尘粒子与电影暗角
+   * 主角渲染：优先使用外部图片精灵（支持左右行走两帧），缺失时自动无缝回退
+   * ===================================================================== */
+  function getActivePlayerSprite() {
+    const p = state.player;
+    if (p.dir === 'left') {
+      if (p.moving) {
+        const anim = p.frame === 0 ? playerSprites.left_0 : playerSprites.left_1;
+        if (anim && anim._ok) return anim;
+      }
+      if (playerSprites.left && playerSprites.left._ok) return playerSprites.left;
+    } else if (p.dir === 'right') {
+      if (p.moving) {
+        const anim = p.frame === 0 ? playerSprites.right_0 : playerSprites.right_1;
+        if (anim && anim._ok) return anim;
+      }
+      if (playerSprites.right && playerSprites.right._ok) return playerSprites.right;
+    } else if (p.dir === 'up') {
+      if (playerSprites.up && playerSprites.up._ok) return playerSprites.up;
+    } else {
+      if (playerSprites.down && playerSprites.down._ok) return playerSprites.down;
+    }
+    return null;
+  }
+
+  function drawPlayer(t) {
+    const p = state.player;
+    const x = Math.round(p.x);
+    const y = Math.round(p.y);
+    const bob = p.moving ? (p.frame === 0 ? -1.5 : 0) : Math.sin(t * 2.4) * 0.5;
+
+    // 脚下接地阴影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 6, 13, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 角色周身微弱暖光
+    const aura = ctx.createRadialGradient(x, y - 10, 2, x, y - 10, 46);
+    aura.addColorStop(0, 'rgba(224, 122, 63, 0.16)');
+    aura.addColorStop(1, 'rgba(224, 122, 63, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(x, y - 10, 46, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 外部精灵图渲染
+    const sprite = getActivePlayerSprite();
+    if (sprite) {
+      const targetH = 44;
+      const ratio = sprite.width && sprite.height ? sprite.width / sprite.height : 0.72;
+      const targetW = Math.round(targetH * ratio);
+      ctx.drawImage(sprite, Math.round(x - targetW / 2), Math.round(y + 7 - targetH + bob), targetW, targetH);
+      return;
+    }
+
+    // 外部精灵未就绪时的像素皮匠回退绘制
+    const step = p.moving ? (p.frame === 0 ? -2 : 2) : 0;
+    ctx.fillStyle = '#181412';
+    if (p.dir === 'left' || p.dir === 'right') {
+      ctx.fillRect(x - 4 + step, y + 1, 4, 5);
+      ctx.fillRect(x + 1 - step, y + 1, 4, 5);
+    } else {
+      ctx.fillRect(x - 6, y + 1 + (step > 0 ? 1 : -1), 4, 5);
+      ctx.fillRect(x + 2, y + 1 + (step > 0 ? -1 : 1), 4, 5);
+    }
+
+    const by = Math.round(y - 14 + bob);
+    ctx.fillStyle = '#2d2825';
+    ctx.fillRect(x - 8, by, 16, 16);
+    ctx.fillStyle = '#4e392c';
+    ctx.fillRect(x - 5, by + 2, 10, 13);
+    ctx.fillStyle = '#1a1512';
+    ctx.fillRect(x - 8, by + 9, 16, 3);
+    ctx.fillStyle = '#e07a3f';
+    ctx.fillRect(x - 2, by + 9, 4, 3);
+
+    ctx.fillStyle = '#38302b';
+    ctx.fillRect(x - 11, by + 2 + (step > 0 ? 1 : 0), 3, 9);
+    ctx.fillRect(x + 8,  by + 2 + (step < 0 ? 1 : 0), 3, 9);
+
+    const hy = by - 11;
+    ctx.fillStyle = '#d9c2ab';
+    ctx.fillRect(x - 6, hy, 12, 11);
+    ctx.fillStyle = '#161312';
+    ctx.fillRect(x - 7, hy - 2, 14, 5);
+    ctx.fillRect(x - 3, hy - 5, 6, 3);
+    ctx.fillStyle = '#e07a3f';
+    ctx.fillRect(x - 2, hy - 3, 4, 1);
+
+    if (p.dir === 'down') {
+      ctx.fillStyle = '#141110';
+      ctx.fillRect(x - 4, hy + 5, 2, 2);
+      ctx.fillRect(x + 2, hy + 5, 2, 2);
+    } else if (p.dir === 'up') {
+      ctx.fillStyle = '#161312';
+      ctx.fillRect(x - 6, hy + 2, 12, 8);
+    } else if (p.dir === 'left') {
+      ctx.fillStyle = '#161312';
+      ctx.fillRect(x - 1, hy + 2, 7, 7);
+      ctx.fillStyle = '#141110';
+      ctx.fillRect(x - 5, hy + 5, 2, 2);
+    } else {
+      ctx.fillStyle = '#161312';
+      ctx.fillRect(x - 6, hy + 2, 7, 7);
+      ctx.fillStyle = '#141110';
+      ctx.fillRect(x + 3, hy + 5, 2, 2);
+    }
+  }
+
+  /* =====================================================================
+   * 灯光呼吸、雾气流动、浮尘、烧纸火星与电影暗角
    * ===================================================================== */
   function drawAtmosphere(dt, t) {
     const W = canvas.width, H = canvas.height;
     const ch = CHAPTERS[state.chapter];
-    const flicker = 0.92 + Math.sin(t * 5.8) * 0.05 + Math.cos(t * 13.1) * 0.03;
+    const breathe = 0.9 + Math.sin(t * 2.6) * 0.07 + Math.sin(t * 11.4) * 0.03;
 
-    // 1. 雾气缓移
+    // 1. 流动雾气
     for (const f of fogWisps) {
       f.x += f.speed * dt;
-      if (f.x - f.rx > W + 20) f.x = -f.rx - 20;
+      if (f.x - f.rx > W + 24) f.x = -f.rx - 24;
+      const tint = state.chapter === 3 ? '152, 178, 206' : '202, 182, 160';
       const g = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.rx);
-      g.addColorStop(0, `rgba(195, 178, 160, ${f.alpha})`);
-      g.addColorStop(1, 'rgba(195, 178, 160, 0)');
+      g.addColorStop(0, `rgba(${tint}, ${f.alpha})`);
+      g.addColorStop(1, `rgba(${tint}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(f.x, f.y, f.rx, f.ry, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 2. 油灯径向暖光（叠加混合）
+    // 2. 灯光径向呼吸
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const l of ch.lights) {
-      const r = l.r * flicker;
+      const r = l.r * breathe;
       const g = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, r);
       g.addColorStop(0, l.color);
       g.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -2464,28 +2748,49 @@
     }
     ctx.restore();
 
-    // 3. 浮尘粒子
+    // 3. 第二章烧纸上升火星
+    if (state.chapter === 2) {
+      for (const e of emberParticles) {
+        e.life += dt;
+        if (e.life >= e.maxLife) {
+          e.life = 0;
+          e.x = 326 + (Math.random() - 0.5) * 18;
+          e.y = 207;
+          e.vx = (Math.random() - 0.5) * 16;
+          e.vy = -18 - Math.random() * 24;
+        }
+        e.x += (e.vx + Math.sin(t * 4 + e.y * 0.1) * 7) * dt;
+        e.y += e.vy * dt;
+        const a = Math.max(0, 1 - e.life / e.maxLife);
+        ctx.fillStyle = `rgba(255, 168, 86, ${a * 0.9})`;
+        ctx.fillRect(e.x, e.y, e.size, e.size);
+      }
+    }
+
+    // 4. 浮尘微粒
     for (const p of dustParticles) {
-      p.x += (p.vx + Math.sin(t + p.phase) * 4) * dt;
+      p.x += (p.vx + Math.sin(t + p.phase) * 4.5) * dt;
       p.y += p.vy * dt;
       if (p.y < -8) { p.y = H + 6; p.x = Math.random() * W; }
       if (p.x < -8) p.x = W + 6;
       if (p.x > W + 8) p.x = -6;
-      const a = p.alpha * (0.65 + 0.35 * Math.sin(t * 2.4 + p.phase));
-      ctx.fillStyle = `rgba(240, 188, 134, ${a})`;
+      const a = p.alpha * (0.62 + 0.38 * Math.sin(t * 2.5 + p.phase));
+      ctx.fillStyle = state.chapter === 3 && p.y < 165
+        ? `rgba(176, 208, 240, ${a * 0.85})`
+        : `rgba(242, 190, 134, ${a})`;
       ctx.fillRect(p.x, p.y, p.r, p.r);
     }
 
-    // 4. 电影感暗角
-    const vig = ctx.createRadialGradient(W / 2, H / 2, 95, W / 2, H / 2, 270);
+    // 5. 电影暗角
+    const vig = ctx.createRadialGradient(W / 2, H / 2, 92, W / 2, H / 2, 274);
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(5, 4, 4, 0.62)');
+    vig.addColorStop(1, 'rgba(5, 4, 4, 0.82)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
   }
 
   /* =====================================================================
-   * 主循环（驱动移动、打字机与 Canvas 渲染）
+   * 主循环
    * ===================================================================== */
   let lastTime = performance.now();
   function loop(now) {
@@ -2498,7 +2803,7 @@
     } else if (state.mode === 'dialogue' && state.dialogue.typing) {
       const d = state.dialogue;
       const item = d.queue[d.index];
-      d.typeAcc += dt * 36; // 每秒 36 字
+      d.typeAcc += dt * 36;
       const target = Math.min(item.text.length, Math.floor(d.typeAcc));
       if (target > d.shownChars) {
         d.shownChars = target;
@@ -2512,7 +2817,7 @@
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawProceduralRoom(t);
+    drawRoomBase(t);
     drawInteractables(t);
     drawPlayer(t);
     drawAtmosphere(dt, t);
@@ -2521,7 +2826,7 @@
   }
 
   /* =====================================================================
-   * 键盘与触屏输入绑定
+   * 输入事件绑定
    * ===================================================================== */
   const dirKeyMap = {
     ArrowUp: 'up', KeyW: 'up',
@@ -2586,12 +2891,9 @@
   });
 
   window.addEventListener('keyup', (e) => {
-    if (dirKeyMap[e.code]) {
-      state.keys[dirKeyMap[e.code]] = false;
-    }
+    if (dirKeyMap[e.code]) state.keys[dirKeyMap[e.code]] = false;
   });
 
-  // 虚拟方向键
   document.querySelectorAll('.dpad-btn').forEach(btn => {
     const dir = btn.dataset.dir;
     const press = (e) => {
@@ -2611,7 +2913,6 @@
     btn.addEventListener('pointercancel', release);
   });
 
-  // 互动按钮、提示条、对话框点击
   document.getElementById('btnInteract').addEventListener('click', () => {
     SFX.init();
     triggerNearestInteract();
@@ -2627,7 +2928,6 @@
     if (state.mode === 'dialogue') advanceDialogue();
   });
 
-  // 点击画布上的互动点（在范围内可直接触发）
   canvas.addEventListener('click', (e) => {
     if (state.mode === 'dialogue') { advanceDialogue(); return; }
     if (state.mode !== 'explore') return;
@@ -2648,7 +2948,6 @@
     }
   });
 
-  // 顶部音效与入口按钮
   const btnSound = document.getElementById('btnSound');
   btnSound.addEventListener('click', () => {
     SFX.enabled = !SFX.enabled;
@@ -2712,7 +3011,7 @@
         titleScreen.classList.remove('open');
         loadChapter(target.ch, true, true);
         state.player.x = target.x;
-        state.player.y = Math.min(ROOM_BOUNDS.bottom - 10, target.y + 26);
+        state.player.y = Math.min(ROOM_BOUNDS.bottom - 10, target.y + 28);
         const fn = ACTIONS[target.action];
         if (fn) setTimeout(() => fn(), 60);
         return;
@@ -2723,8 +3022,6 @@
       resetGameState();
       titleScreen.classList.remove('open');
       loadChapter(Number(chParam), true, false);
-      const dirParam = params.get('dir');
-      if (dirParam) state.player.dir = dirParam;
       return;
     }
 
