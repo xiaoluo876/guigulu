@@ -1660,6 +1660,7 @@
       candleSeen: false,
       bookletRead: false
     };
+    if (typeof INTERACTABLES !== 'undefined') INTERACTABLES.forEach(i => { i.used = false; });
     updateHUD();
   }
 
@@ -1933,7 +1934,7 @@
     }
 
     state.nearTarget = best;
-    if (best) {
+    if (best && !best.used) {
       interactBannerText.textContent = `按 Z / 点击 互动：${best.label}`;
       interactBanner.classList.add('visible');
     } else {
@@ -1958,6 +1959,7 @@
       const fn = ACTIONS[state.nearTarget.action];
       if (fn) {
         SFX.confirm();
+        state.nearTarget.used = true;
         fn();
       }
     }
@@ -2019,7 +2021,7 @@
     const bg = bgImages[ch];
     if (bg && bg._ok) {
       ctx.save();
-      ctx.globalAlpha = 0.62;
+      ctx.globalAlpha = 0.82;
       const scale = Math.max(W / bg.width, H / bg.height);
       const dw = bg.width * scale;
       const dh = bg.height * scale;
@@ -2027,7 +2029,7 @@
       ctx.restore();
 
       // 叠一层低饱和暖灰压暗，保证角色与互动点清晰
-      ctx.fillStyle = 'rgba(12, 10, 9, 0.36)';
+      ctx.fillStyle = 'rgba(12, 10, 9, 0.22)';
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -2168,8 +2170,19 @@
   function drawInteractables(t) {
     for (const item of INTERACTABLES) {
       if (item.ch !== state.chapter) continue;
-      const isNear = state.nearTarget && state.nearTarget.id === item.id;
+      const isNear = state.nearTarget && state.nearTarget.id === item.id && !item.used;
       const pulse = (Math.sin(t * 4.2) + 1) * 0.5;
+
+      if (item.used) {
+        // 已互动：提示暗下去，只留一个很淡的灰色菱形
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(150, 140, 126, 0.18)';
+        ctx.fillRect(-2, -2, 4, 4);
+        ctx.restore();
+        continue;
+      }
 
       // 平时：微弱暖光点 + 细腻轮廓
       const baseGlow = ctx.createRadialGradient(item.x, item.y, 1, item.x, item.y, isNear ? 30 : 18);
@@ -2221,89 +2234,130 @@
   }
 
   /* =====================================================================
-   * 四方向两帧行走像素小人（暗黑东方皮匠装束）
+   * 四方向两帧行走像素小人：苏禾（深灰交领布衣 + 做旧皮围裙 + 腰间皮匠工具 + 骨簪 + 左腕红头绳）
    * ===================================================================== */
   function drawPlayer(t) {
     const p = state.player;
     const x = Math.round(p.x);
     const y = Math.round(p.y);
-    const step = p.moving ? (p.frame === 0 ? -2 : 2) : 0;
-    const bob = p.moving ? (p.frame === 0 ? -1 : 0) : Math.sin(t * 2.5) * 0.5;
+    const step = p.moving ? (p.frame === 0 ? 1 : -1) : 0;
+    const bob = p.moving ? (p.frame === 0 ? -1 : 0) : Math.sin(t * 2.5) * 0.4;
+    const S = 1.55;
 
     // 脚下阴影
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 6, 11, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 6, 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 双脚（两帧交替）
-    ctx.fillStyle = '#181412';
-    if (p.dir === 'left' || p.dir === 'right') {
-      ctx.fillRect(x - 4 + step, y + 1, 4, 5);
-      ctx.fillRect(x + 1 - step, y + 1, 4, 5);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(S, S);
+    const R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(dx, dy, w, h); };
+    const OUT = '#14100d';
+
+    if (p.dir === 'up') {
+      // 背面：发髻 + 骨簪 + 交叉围裙带 + 围裙后腰
+      R(-5, -36 + bob, 10, 6, '#1a1513');            // 发髻基底
+      R(-7, -30 + bob, 14, 12, '#1e1816');           // 后脑头发
+      R(-6, -31 + bob, 12, 3, '#241c18');            // 发顶高光
+      R(-9, -34 + bob, 18, 1, '#d8c39a');            // 骨簪
+      R(-9, -34 + bob, 2, 2, '#e8d6ae');             // 簪头
+      // 身体（深灰布袍）
+      R(-8, -20 + bob, 16, 12, '#33302c');
+      R(-9, -20 + bob, 2, 9, '#2a2622'); R(7, -20 + bob, 2, 9, '#2a2622'); // 袖
+      // 交叉围裙带
+      R(-6, -20 + bob, 2, 12, '#5a4131'); R(4, -20 + bob, 2, 12, '#5a4131');
+      R(-6, -20 + bob, 12, 2, '#4f3829');
+      // 围裙后腰布 + 腰带
+      R(-7, -11 + bob, 14, 3, '#4a3527');
+      R(-8, -9 + bob, 16, 2, '#1a1411');
+      R(2, -8 + bob, 4, 3, '#d9c39a');                // 骨针穗
+      // 左腕红头绳
+      R(-10, -13 + bob, 2, 2, '#a3302a');
+      // 围裙下摆
+      R(-7, -7 + bob, 14, 8, '#4a3527');
+      R(-6, -7 + bob, 12, 1, '#5a4131');
+      R(-3, -1 + bob, 1, 4, '#3a2a1f'); R(2, -1 + bob, 1, 4, '#3a2a1f');
+      // 裤腿 + 绑带 + 草鞋
+      R(-6, 0 + bob + step, 5, 7, '#26221f'); R(1, 0 + bob - step, 5, 7, '#26221f');
+      R(-6, 4 + bob + step, 5, 1, '#6a5b47'); R(1, 4 + bob - step, 5, 1, '#6a5b47');
+      R(-7, 7 + bob + step, 6, 2, '#b39466'); R(1, 7 + bob - step, 6, 2, '#b39466');
+    } else if (p.dir === 'left' || p.dir === 'right') {
+      const dir = p.dir === 'right' ? 1 : -1;
+      ctx.save(); ctx.scale(dir, 1);
+      // 头发 + 发髻 + 骨簪
+      R(-5, -36 + bob, 7, 5, '#1a1513');
+      R(-6, -30 + bob, 11, 11, '#1e1816');
+      R(-9, -34 + bob, 10, 1, '#d8c39a'); R(-9, -34 + bob, 2, 2, '#e8d6ae');
+      // 侧脸
+      R(-1, -27 + bob, 6, 8, '#d6b89b');
+      R(3, -25 + bob, 1, 2, '#d6b89b');
+      R(1, -25 + bob, 1, 1, '#1a1411');                // 眼
+      R(0, -22 + bob, 1, 1, '#a3302a');                // 颈侧旧痕
+      // 身体 + 袖 + 围裙侧片
+      R(-5, -20 + bob, 11, 12, '#33302c');
+      R(4, -19 + bob, 2, 9, '#2a2622');
+      R(-4, -19 + bob, 7, 14, '#4a3527');
+      R(-4, -19 + bob, 1, 13, '#5a4131');
+      // 腰带 + 工具（锥子/剪刀/线轴）
+      R(-6, -9 + bob, 12, 2, '#1a1411');
+      R(0, -12 + bob, 1, 4, '#d9c39a'); R(-2, -11 + bob, 1, 3, '#e0b76a');
+      R(2, -8 + bob, 3, 1, '#8d8d8d'); R(3, -7 + bob, 1, 2, '#8d8d8d');
+      R(-8, -13 + bob, 2, 2, '#a3302a');               // 左腕红绳
+      // 腿 + 草鞋
+      R(-4, 0 + bob + step, 4, 7, '#26221f'); R(1, 0 + bob - step, 4, 7, '#26221f');
+      R(-4, 4 + bob + step, 4, 1, '#6a5b47'); R(1, 4 + bob - step, 4, 1, '#6a5b47');
+      R(-5, 7 + bob + step, 5, 2, '#b39466'); R(1, 7 + bob - step, 5, 2, '#b39466');
+      ctx.restore();
     } else {
-      ctx.fillRect(x - 6, y + 1 + (step > 0 ? 1 : -1), 4, 5);
-      ctx.fillRect(x + 2, y + 1 + (step > 0 ? -1 : 1), 4, 5);
+      // 正面：看得清的苏禾
+      R(-5, -36 + bob, 10, 5, '#1a1513');              // 发髻
+      R(-9, -34 + bob, 18, 1, '#d8c39a'); R(-9, -34 + bob, 2, 2, '#e8d6ae'); // 骨簪
+      R(-7, -31 + bob, 14, 6, '#1e1816');              // 头发
+      R(-6, -28 + bob, 12, 11, '#d6b89b');             // 脸
+      R(-6, -28 + bob, 3, 5, '#1e1816'); R(3, -28 + bob, 3, 5, '#1e1816'); // 鬓发
+      R(-4, -26 + bob, 2, 2, '#cfab8f'); R(2, -26 + bob, 2, 2, '#cfab8f'); // 眼窝
+      R(-3, -26 + bob, 1, 1, '#17110f'); R(2, -26 + bob, 1, 1, '#17110f'); // 眼
+      R(-3, -28 + bob, 2, 1, '#2a211c'); R(2, -28 + bob, 2, 1, '#2a211c'); // 眉
+      R(-1, -24 + bob, 2, 1, '#9c5a52');               // 唇
+      R(-2, -18 + bob, 4, 2, '#c8a283');               // 颈
+      R(1, -19 + bob, 1, 3, '#8a2f2a');                // 颈侧缝合旧痕
+      // 交领布衣 + 袖
+      R(-8, -17 + bob, 16, 12, '#33302c');
+      R(-4, -17 + bob, 2, 5, '#2a2622'); R(2, -17 + bob, 2, 5, '#2a2622'); // 交领
+      R(-9, -16 + bob, 2, 10, '#2a2622'); R(7, -16 + bob, 2, 10, '#2a2622'); // 袖
+      -9; // noop
+      R(-10, -11 + bob, 2, 2, '#c8a283'); R(8, -11 + bob, 2, 2, '#c8a283');   // 手
+      R(-10, -13 + bob, 2, 2, '#a3302a'); R(8, -13 + bob, 2, 2, '#a3302a');   // 左腕红头绳
+      // 皮围裙（肩带 + 胸兜 + 大口袋）
+      R(-5, -17 + bob, 2, 3, '#5a4131'); R(3, -17 + bob, 2, 3, '#5a4131');
+      R(-6, -14 + bob, 12, 15, '#4a3527');
+      R(-4, -12 + bob, 8, 5, '#3f2d20');
+      R(-4, -12 + bob, 8, 1, '#5a4131');
+      R(-5, -14 + bob, 1, 14, '#5a4131');
+      // 腰带 + 腰间工具（锥子×2、剪刀、线轴、骨针）
+      R(-7, -8 + bob, 14, 2, '#1a1411');
+      R(-7, -12 + bob, 1, 4, '#d9c39a'); R(-5, -12 + bob, 1, 4, '#d9c39a');
+      R(-3, -10 + bob, 2, 3, '#d8c39a'); R(-1, -10 + bob, 2, 3, '#c7b08a');   // 线轴
+      R(1, -11 + bob, 3, 1, '#8d8d8d'); R(2, -10 + bob, 1, 3, '#8d8d8d'); R(3, -8 + bob, 2, 1, '#8d8d8d'); // 剪刀
+      R(5, -12 + bob, 1, 5, '#e8d6ae');                                        // 骨针
+      // 围裙下摆 + 裤腿 + 绑带 + 草鞋
+      R(-6, -1 + bob, 12, 5, '#4a3527');
+      R(-2, -1 + bob, 1, 4, '#3a2a1f'); R(1, -1 + bob, 1, 4, '#3a2a1f');
+      R(-5, 3 + bob + step, 4, 4, '#26221f'); R(1, 3 + bob - step, 4, 4, '#26221f');
+      R(-5, 6 + bob + step, 4, 1, '#6a5b47'); R(1, 6 + bob - step, 4, 1, '#6a5b47');
+      R(-6, 7 + bob + step, 5, 2, '#b39466'); R(1, 7 + bob - step, 5, 2, '#b39466');
     }
-
-    // 深灰长袍身体
-    const by = Math.round(y - 14 + bob);
-    ctx.fillStyle = '#2d2825';
-    ctx.fillRect(x - 8, by, 16, 16);
-
-    // 暗褐皮匠围裙 / 交领
-    ctx.fillStyle = '#4e392c';
-    ctx.fillRect(x - 5, by + 2, 10, 13);
-
-    // 腰带与暖橙玉扣/骨针囊
-    ctx.fillStyle = '#1a1512';
-    ctx.fillRect(x - 8, by + 9, 16, 3);
-    ctx.fillStyle = '#e07a3f';
-    ctx.fillRect(x - 2, by + 9, 4, 3);
-
-    // 袖摆（随步幅微动）
-    ctx.fillStyle = '#38302b';
-    ctx.fillRect(x - 11, by + 2 + (step > 0 ? 1 : 0), 3, 9);
-    ctx.fillRect(x + 8,  by + 2 + (step < 0 ? 1 : 0), 3, 9);
-
-    // 头部与面容（四方向区分）
-    const hy = by - 11;
-    ctx.fillStyle = '#d9c2ab';
-    ctx.fillRect(x - 6, hy, 12, 11);
-
-    // 乌发与发髻
-    ctx.fillStyle = '#161312';
-    ctx.fillRect(x - 7, hy - 2, 14, 5);
-    ctx.fillRect(x - 3, hy - 5, 6, 3); // 发髻
-    ctx.fillStyle = '#e07a3f';
-    ctx.fillRect(x - 2, hy - 3, 4, 1); // 暖色发带
-
-    if (p.dir === 'down') {
-      ctx.fillStyle = '#141110';
-      ctx.fillRect(x - 4, hy + 5, 2, 2);
-      ctx.fillRect(x + 2, hy + 5, 2, 2);
-    } else if (p.dir === 'up') {
-      ctx.fillStyle = '#161312';
-      ctx.fillRect(x - 6, hy + 2, 12, 8);
-    } else if (p.dir === 'left') {
-      ctx.fillStyle = '#161312';
-      ctx.fillRect(x - 1, hy + 2, 7, 7);
-      ctx.fillStyle = '#141110';
-      ctx.fillRect(x - 5, hy + 5, 2, 2);
-    } else if (p.dir === 'right') {
-      ctx.fillStyle = '#161312';
-      ctx.fillRect(x - 6, hy + 2, 7, 7);
-      ctx.fillStyle = '#141110';
-      ctx.fillRect(x + 3, hy + 5, 2, 2);
-    }
+    ctx.restore();
 
     // 提灯暖光轮廓光
-    const aura = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 42);
-    aura.addColorStop(0, 'rgba(224, 122, 63, 0.16)');
+    const aura = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 44);
+    aura.addColorStop(0, 'rgba(224, 122, 63, 0.14)');
     aura.addColorStop(1, 'rgba(224, 122, 63, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(x, y - 8, 42, 0, Math.PI * 2);
+    ctx.arc(x, y - 8, 44, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -2358,7 +2412,7 @@
     // 4. 电影感暗角
     const vig = ctx.createRadialGradient(W / 2, H / 2, 95, W / 2, H / 2, 270);
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(5, 4, 4, 0.78)');
+    vig.addColorStop(1, 'rgba(5, 4, 4, 0.62)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
   }
