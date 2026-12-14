@@ -1362,7 +1362,7 @@
   const playerImgs = {};
   ['down', 'up', 'left', 'right'].forEach(d => {
     const img = new Image();
-    img.src = 'img/player_' + d + '.png';
+    img.src = 'img_player_' + d + '.png';
     img._ok = false;
     img.onload = () => { img._ok = true; };
     img.onerror = () => { img._ok = false; };
