@@ -1368,6 +1368,17 @@
     img.onerror = () => { img._ok = false; };
     playerImgs[d] = img;
   });
+  const playerWalk = {};
+  ['left', 'right'].forEach(d => {
+    playerWalk[d] = [0, 1].map(i => {
+      const img = new Image();
+      img.src = 'img_player_' + d + '_' + i + '.png';
+      img._ok = false;
+      img.onload = () => { img._ok = true; };
+      img.onerror = () => { img._ok = false; };
+      return img;
+    });
+  });
 
   avatarImg.onerror = () => {
     avatarImg.style.display = 'none';
@@ -2253,11 +2264,16 @@
     const bob = p.moving ? (p.frame === 0 ? -0.8 : 0) : Math.sin(t * 2.5) * 0.35;
     const S = 2.0;
 
-    const spr = playerImgs[p.dir] || playerImgs.down;
+    let spr = playerImgs[p.dir] || playerImgs.down;
+    let walkFrame = false;
+    if (p.moving && (p.dir === 'left' || p.dir === 'right')) {
+      const f = playerWalk[p.dir][p.frame];
+      if (f && f._ok) { spr = f; walkFrame = true; }
+    }
     if (spr._ok) {
       const h = 80, w = h * (spr.naturalWidth / spr.naturalHeight);
-      const swing = p.moving ? (p.frame === 0 ? 1 : -1) : 0;
-      const bobPx = p.moving ? (p.frame === 0 ? -2.2 : -0.6) : Math.sin(t * 2.5) * 0.5;
+      const swing = walkFrame ? 0 : (p.moving ? (p.frame === 0 ? 1 : -1) : 0);
+      const bobPx = walkFrame ? (p.frame === 0 ? -0.6 : -1.6) : (p.moving ? (p.frame === 0 ? -2.2 : -0.6) : Math.sin(t * 2.5) * 0.5);
       const sway = swing * 0.045;
       const squash = 1 + swing * 0.025;
       ctx.save();
