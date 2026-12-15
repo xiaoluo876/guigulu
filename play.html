@@ -103,7 +103,7 @@
 </head>
 <body>
 <div id="app">
-  <a id="back" href="index.html">← 回到入口</a>
+  <a id="back" href="index.html">← 返回主页 / 切换版本</a>
   <div id="scene"></div>
   <div id="stats">
     <div class="chip" data-k="memory">记忆 <b>3</b></div>
@@ -117,7 +117,7 @@
         <img id="avatar" src="img_avatar.jpg" alt="">
         <p id="text"></p>
       </div>
-      <div id="more">轻点继续 ▼</div>
+      <div id="more">点击屏幕或按空格继续 ▼</div>
     </div>
   </div>
   <div id="choices"></div>
@@ -131,11 +131,11 @@
   <div class="body" id="endBody"></div>
   <div class="stat" id="endStat"></div>
   <button id="again">再来一次</button>
-  <a id="toLanding" href="index.html">回到落地页</a>
+  <a id="toLanding" href="index.html">返回主页 · 切换版本</a>
 </div>
 
 <script>
-const IMG = n => 'img/' + n + '.jpg';
+const IMG = n => 'img_' + n + '.jpg';
 const ART = {
   hero:'hero', workshop:'sc-01', hands:'sc-02', box:'sc-03', ledger:'sc-04', guest:'sc-05', skin:'sc-06',
   theater:'sc-07', puppets:'sc-08', zhaoniang:'sc-09', burn:'sc-10', puppet:'sc-11',
@@ -312,7 +312,7 @@ function showChoices(){
   el('chapterTitle').textContent = ch.title;
   el('text').textContent = ch.prompt;
   el('more').classList.remove('on');
-  const wrap = el('choices'); wrap.innerHTML = '';
+  const wrap = el('choices'); wrap.innerHTML = '<div style="font-size:11.5px;color:rgba(236,229,215,.55);padding:0 2px 2px">按 1 / 2 或点击下方选项作出选择</div>';
   ch.choices.forEach((c, idx)=>{
     const b = document.createElement('button');
     b.className = 'ch';
