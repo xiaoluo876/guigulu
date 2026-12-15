@@ -166,6 +166,7 @@
     transition: all 0.16s ease;
   }
 
+  a.mini-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .mini-btn:hover, .mini-btn:active {
     border-color: var(--accent);
     color: var(--text);
@@ -870,8 +871,9 @@
   }
 
   .title-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
+    width: min(64vw, 260px);
+    aspect-ratio: 3 / 4;
+    margin: 0 auto;
     border: 1px solid #45372c;
     background: radial-gradient(circle at 50% 45%, #2a1f17, #0a0908);
     overflow: hidden;
@@ -1069,7 +1071,8 @@
       <div class="chapter-badge" id="hudChapter">第一章 · 皮匠铺夜</div>
       <div class="hud-actions">
         <button class="mini-btn" id="btnSound" title="切换音效">声:开</button>
-        <button class="mini-btn" id="btnHome" title="回到封面">入口</button>
+        <a class="mini-btn" id="btnMainHome" href="index.html" title="返回主页 / 切换版本">主页</a>
+        <button class="mini-btn" id="btnHome" title="回到封面">封面</button>
       </div>
     </div>
     <div class="hud-stats">
@@ -1173,14 +1176,16 @@
         <img src="img_hero-p.jpg" alt="皮匠铺夜" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img_sc-01.jpg';}else{this.style.display='none';}" />
       </div>
       <p class="title-desc">
-        雨夜油灯摇曳，无骨城的皮匠铺迎来一位无面来客。<br />
-        修皮、问骨、燃忆——在三幕残夜里，你要守住自己的骨，还是借别人的皮？
+        <span style="color:var(--accent-warm)">简介：</span>雨夜油灯摇曳，无骨城的皮匠铺迎来一位无面来客。<br />
+        修皮、问骨、燃忆——在三幕残夜里，你要守住自己的骨，还是借别人的皮？<br />
+        <span style="color:var(--muted);font-size:11px">三章 · 每章两个选择 · 四个结局 · 俯视探索版</span>
       </p>
     </div>
     <div class="title-footer">
       <button class="primary-btn" id="btnStartGame" type="button">推门入夜 · 开始探索</button>
+      <a class="secondary-btn" href="index.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">返回主页 · 切换文字版 / 探索版</a>
       <div class="title-tips">
-        键盘 WASD / 方向键 + Z / 空格 / 1·2 键 · 手机竖屏触控自适应
+        键盘 WASD / 方向键 + Z / 空格 / 1·2 键 · 手机竖屏触控自适应 · 主页可切换版本
       </div>
     </div>
   </div>
@@ -1711,6 +1716,33 @@
     showDialogueLine();
   }
 
+  function setSpeakerAvatar(name) {
+    const map = {
+      '皮匠': 'img_avatar.jpg',
+      '苏禾': 'img_avatar.jpg',
+      '昭娘': 'img_avatar_zhaoniang.jpg',
+      '门外客人': 'img_avatar_guest.jpg',
+      '门外黑影': 'img_avatar_shadow.jpg'
+    };
+    const src = map[name];
+    if (src) {
+      avatarImg.onerror = () => {
+        avatarImg.style.display = 'none';
+        avatarFallback.style.display = 'flex';
+        avatarFallback.textContent = (name || '旁').slice(0, 1);
+      };
+      avatarImg.src = src;
+      avatarImg.alt = (name || '角色') + '头像';
+      avatarImg.style.display = '';
+      avatarFallback.style.display = 'none';
+      avatarFallback.textContent = (name || '旁').slice(0, 1);
+    } else {
+      avatarImg.style.display = 'none';
+      avatarFallback.style.display = 'flex';
+      avatarFallback.textContent = name === '旁白' ? '旁' : (name || '旁').slice(0, 1);
+    }
+  }
+
   function showDialogueLine() {
     const d = state.dialogue;
     const item = d.queue[d.index];
@@ -1719,6 +1751,7 @@
     d.typing = true;
     d.typeAcc = 0;
     speakerName.textContent = item.speaker || '旁白';
+    setSpeakerAvatar(item.speaker || '旁白');
     const ch = CHAPTERS[state.chapter];
     dialogueMeta.textContent = `${ch.short} · ${d.index + 1}/${d.queue.length}`;
     dialogueText.textContent = '';
@@ -1846,6 +1879,7 @@
       if (skipIntro) {
         state.mode = 'explore';
         speakerName.textContent = '皮匠';
+        setSpeakerAvatar('皮匠');
         dialogueMeta.textContent = `${ch.short} · 探索中`;
         dialogueText.textContent = '油灯微明，靠近散发暖光的器物或身影，按 Z 或点击互动。';
         dialogueHint.textContent = 'WASD / 方向键移动';
